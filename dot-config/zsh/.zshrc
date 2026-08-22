@@ -45,7 +45,7 @@ ZPLUGINDIR="$ZDOTDIR/plugins"
 
 source "$ZPLUGINDIR/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 source "$ZPLUGINDIR/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
-source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.plugin.zsh"
+# source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.plugin.zsh"
 source "$ZPLUGINDIR/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
 
 ZVM_VI_INSERT_ESCAPE_BINDKEY=jk
