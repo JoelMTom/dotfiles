@@ -33,4 +33,4 @@ config_dunst
 config_tmux
 
 install_stow
-stow -d "${stow_dir}" -t "${target_dir}" --dotfiles --ignore='\.*\.sh|includes|\.git\.*|log|nvim' -R .
+stow -d "${stow_dir}" -t "${target_dir}" --dotfiles --ignore='\.*\.sh|includes|\.git\.*|log' -R .
