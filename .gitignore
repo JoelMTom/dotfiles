@@ -6,3 +6,5 @@ dot-config/tmux/plugins
 dot-config/zsh/plugins/
 dot-config/dunst
 log
+bookmarks
+quickmarks
