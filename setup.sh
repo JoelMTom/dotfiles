@@ -19,7 +19,7 @@ source "./includes/config_nvim"
 source "./includes/config_tmux"
 source "./includes/config_backlight"
 source "./includes/config_dunst"
-source "./includes/config_zsh"
+# source "./includes/config_zsh"
 
 initialize
 required_fonts="ttf-jetbrains-mono noto-fonts noto-fonts-cjk noto-fonts-extra noto-fonts-emoji ttf-jetbrains-mono-nerd"
