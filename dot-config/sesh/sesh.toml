@@ -11,3 +11,8 @@ name = "nvim"
 path = "~/dotfiles/dot-config/nvim"
 startup_command = "nvim"
 preview_command = "exa -all --git --icons --color=always {}"
+
+[[session]]
+name = "wifi"
+path = "~/"
+startup_command = "wifitui"
