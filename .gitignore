@@ -3,6 +3,6 @@ dotfiles/
 dot-config/nvim
 dot-config/chadwm
 dot-config/tmux/plugins
-dot-config/zsh/plugins
+dot-config/zsh/plugins/
 dot-config/dunst
 log
