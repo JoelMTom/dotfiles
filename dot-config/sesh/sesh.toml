@@ -16,3 +16,14 @@ preview_command = "exa -all --git --icons --color=always {}"
 name = "wifi"
 path = "~/"
 startup_command = "wifitui"
+
+[[session]]
+name = "update"
+path = "~/"
+startup_command = "yay"
+
+[[session]]
+name = "bluetooth"
+path = "~/"
+startup_command = "bluetui"
+
