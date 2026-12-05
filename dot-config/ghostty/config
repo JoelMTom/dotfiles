@@ -11,21 +11,10 @@ font-style-italic = default
 font-style-bold-italic = default
 font-synthetic-style = bold,italic,bold-italic
 
-alpha-blending = native
-# macos-window-shadow = false
-grapheme-width-method = unicode
-# freetype-load-flags = hinting,force-autohint,monochrome,autohint
-
 title = "Ghostty"
 gtk-titlebar = false
-theme = rose-pine
+theme = tokyonight
 cursor-style = bar
-window-decoration = server
-window-theme = ghostty
-window-subtitle = working-directory
-
-confirm-close-surface = false
-link-url = true
 
 window-padding-x = 4
 window-padding-y = 4
