@@ -27,3 +27,6 @@ name = "bluetooth"
 path = "~/"
 startup_command = "bluetui"
 
+[[session]]
+name = "keyboard"
+path = "~/projects/"
