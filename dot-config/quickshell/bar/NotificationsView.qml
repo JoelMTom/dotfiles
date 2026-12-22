@@ -8,7 +8,7 @@ Column {
     Item {
         width: parent.width
         height: 26
-        Label { text: "Notifications"; font.pixelSize: 16; font.bold: true }
+        Label { text: "Notifications"; font.pixelSize: 18; font.bold: true }
         Chip {
             anchors.right: parent.right
             label: "Clear history"
@@ -55,7 +55,7 @@ Column {
                 y: 11
                 width: parent.width - 50
                 spacing: 5
-                Label { text: notice.modelData.appname; width: parent.width; color: Theme.blue; font.pixelSize: 12 }
+                Label { text: notice.modelData.appname; width: parent.width; color: Theme.blue; font.pixelSize: 14 }
                 Label { text: notice.modelData.summary; width: parent.width; font.bold: true }
                 Label {
                     text: notice.modelData.body

@@ -6,8 +6,8 @@ Rectangle {
     property string label: ""
     property color tint: Theme.blue
     property color background: "transparent"
-    property int iconSize: 16
-    property int labelSize: 13
+    property int iconSize: 18
+    property int labelSize: 15
     property int padding: 9
     property int maxLabelWidth: 1000
     property bool selected: false
@@ -31,6 +31,7 @@ Rectangle {
             text: chip.icon
             font.family: Theme.icons
             font.pixelSize: chip.iconSize
+            font.weight: Font.Medium
             color: chip.selected ? Theme.base : chip.tint
             height: chip.height
         }

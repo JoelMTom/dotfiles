@@ -11,7 +11,7 @@ Column {
         height: 28
         Label {
             text: Qt.formatDate(calendar.month, "MMMM yyyy")
-            font.pixelSize: 16
+            font.pixelSize: 18
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter
         }

@@ -508,5 +508,5 @@ theme "tokyonight_night"
 
 
 web_client {
-    font "monospace"
+    font "JetBrainsMono Nerd Font"
 }

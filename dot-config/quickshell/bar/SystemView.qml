@@ -8,7 +8,7 @@ Column {
     Item {
         width: parent.width
         height: 24
-        Label { text: "System"; font.pixelSize: 16; font.bold: true }
+        Label { text: "System"; font.pixelSize: 18; font.bold: true }
         Label {
             anchors.right: parent.right
             text: "Up " + Math.floor(monitor.stats.uptime / 60) + "h " + monitor.stats.uptime % 60 + "m"
@@ -65,7 +65,7 @@ Column {
             required property string modelData
             width: ListView.view.width
             height: 25
-            font.pixelSize: 12
+            font.pixelSize: 14
             text: modelData
         }
     }

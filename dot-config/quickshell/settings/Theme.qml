@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    readonly property string font: "JetBrains Mono"
-    readonly property string icons: "JetBrainsMono Nerd Font Propo"
+    readonly property string font: "JetBrainsMono Nerd Font"
+    readonly property string icons: "JetBrainsMono Nerd Font"
     readonly property color base: "#1a1b26"
     readonly property color surface: "#24283b"
     readonly property color hover: "#343b58"

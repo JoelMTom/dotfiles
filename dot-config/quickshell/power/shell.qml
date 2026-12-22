@@ -154,6 +154,7 @@ ShellRoot {
                             x: 14
                             anchors.verticalCenter: parent.verticalCenter
                             font.family: panel.icons
+                            font.weight: Font.Medium
                             font.pixelSize: 18
                             color: row.armed ? "#1a1b26" : row.modelData.tint
                             text: row.modelData.icon
@@ -161,7 +162,8 @@ ShellRoot {
                         Text {
                             x: 48
                             anchors.verticalCenter: parent.verticalCenter
-                            font.family: "JetBrains Mono"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.weight: Font.Medium
                             font.pixelSize: 14
                             color: row.armed ? "#1a1b26" : "#c0caf5"
                             text: row.modelData.label + (row.armed ? "?" : "")
@@ -182,7 +184,8 @@ ShellRoot {
                 anchors.leftMargin: -150
                 anchors.verticalCenter: toggle.verticalCenter
                 opacity: panel.contentReveal
-                font.family: "JetBrains Mono"
+                font.family: "JetBrainsMono Nerd Font"
+                font.weight: Font.Medium
                 font.pixelSize: 12
                 color: panel.message ? panel.red : "#a9b1d6"
                 text: panel.message || (panel.pending ? "Click again" : "Power")

@@ -9,7 +9,7 @@ Column {
     Item {
         width: parent.width
         height: 26
-        Label { text: "Control center"; font.pixelSize: 16; font.bold: true }
+        Label { text: "Control center"; font.pixelSize: 18; font.bold: true }
         Chip {
             anchors.right: parent.right
             icon: controls.dataSource.volumeIcon

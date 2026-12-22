@@ -8,7 +8,7 @@ Column {
     Label {
         width: parent.width
         text: media.player?.trackTitle || "No track playing"
-        font.pixelSize: 16
+        font.pixelSize: 18
         font.bold: true
         maximumLineCount: 2
         wrapMode: Text.Wrap
