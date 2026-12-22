@@ -1,6 +1,8 @@
 # This is the configuration file for Ghostty.
 #
 
+confirm-close-surface = false
+
 font-family = "JetBrains Mono"
 font-family-bold = "JetBrains Mono"
 font-family-italic = "JetBrains Mono"
