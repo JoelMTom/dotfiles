@@ -17,9 +17,10 @@ clone_dwm() {
 
 configure_chadwm_theme() {
   local root="$dot_config_dir/chadwm"
-  # The build recreates config.h after `make clean`. The bar loads its own palette.
+  # The build recreates config.h after `make clean`. Keep the stock bar as a fallback.
   sed -i -E 's|^#include "themes/[^"]+\.h"|#include "themes/tokyonight.h"|' "$root/chadwm/config.def.h" &&
-    sed -i -E 's|^(\. .*/bar_themes/)[^ ]+|\1tokyonight|' "$root/scripts/bar.sh"
+    sed -i -E 's|^(\. .*/bar_themes/)[^ ]+|\1tokyonight|' "$root/scripts/bar.sh" &&
+    sed -i 's@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service || &@' "$root/scripts/run.sh"
 }
 
 install_dwm() {

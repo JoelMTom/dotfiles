@@ -1,0 +1,9 @@
+[Unit]
+Description=QuickShell status bar for chadwm
+ConditionEnvironment=DISPLAY
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/env quickshell --no-duplicate --config bar
+Restart=on-failure
+RestartSec=3

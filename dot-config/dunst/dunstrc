@@ -1,6 +1,6 @@
 [global]
     width = 400
-    offset = (5, 5)
+    offset = (10, 58)
 
     progress_bar_min_width = 380
     progress_bar_max_width = 380
