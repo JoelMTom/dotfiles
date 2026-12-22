@@ -47,9 +47,12 @@ EOF
 
 configure_chadwm_layout() {
   local config="$dot_config_dir/chadwm/chadwm/config.def.h"
-  # Monocle fills the space below the bar. Move the former 10px top gap
-  # inside the bar, and suppress the extra tab strip that flips it to the bottom.
+  # Monocle fills the space below the bar. Close inner and outer gaps so
+  # tiled windows sit flush against each other and the workspace edges.
+  # Move the former 10px top gap inside the bar, and suppress the extra
+  # tab strip that flips it to the bottom.
   sed -i -E '
+    s/^(static const unsigned int gappi[hv] +)= [0-9]+;/\1= 0;/
     s/^(static const unsigned int gappo[hv] +)= [0-9]+;/\1= 0;/
     s/^(static const int vertpadbar +)= [0-9]+;/\1= 21;/
     s/^(static const int showtab +)= showtab_auto;/\1= showtab_never;/
