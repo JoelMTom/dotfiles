@@ -31,11 +31,6 @@ compdef exa=ls
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
-if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
-  source /usr/share/fzf/key-bindings.zsh
-  source /usr/share/fzf/completion.zsh
-fi
-
 source "$ZDOTDIR/alias.zsh"
 source "$ZDOTDIR/fzf.zsh"
 
