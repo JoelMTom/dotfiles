@@ -1,0 +1,7 @@
+#!/bin/bash
+
+config_batify() {
+  sudo install -Dm644 "$config_dir/includes/batify.rules" /etc/udev/rules.d/99-batify.rules
+  sudo udevadm control --reload-rules
+  sudo udevadm trigger --subsystem-match=power_supply
+}

@@ -6,8 +6,8 @@ FloatingWindow {
     id: win
     title: "chadwm settings"
     visible: true
-    implicitWidth: 760
-    implicitHeight: 728
+    implicitWidth: 820
+    implicitHeight: 768
     color: "transparent"
     onClosed: Qt.quit()
 
@@ -250,7 +250,7 @@ FloatingWindow {
 
             Item {
                 id: controls
-                y: 316
+                y: 326
                 width: parent.width
                 height: 176
 
@@ -398,7 +398,7 @@ FloatingWindow {
 
             Item {
                 id: themeSection
-                y: 508
+                y: 526
                 width: parent.width
                 height: 64
 
@@ -478,13 +478,13 @@ FloatingWindow {
 
             Row {
                 id: toggles
-                y: 584
+                y: 610
                 width: parent.width
                 height: 60
                 spacing: 10
 
                 Rectangle {
-                    width: 150
+                    width: 160
                     height: parent.height
                     radius: 10
                     color: barHover.containsMouse ? Theme.hover : Theme.surface
@@ -494,8 +494,10 @@ FloatingWindow {
                     Behavior on border.color { ColorAnimation { duration: 110 } }
                     Text {
                         x: 12
+                        width: parent.width - x - 36 - 12 - 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Show bar"
+                        elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: 14
                         color: Theme.text
@@ -528,7 +530,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: 150
+                    width: 160
                     height: parent.height
                     radius: 10
                     color: gapsHover.containsMouse ? Theme.hover : Theme.surface
@@ -538,8 +540,10 @@ FloatingWindow {
                     Behavior on border.color { ColorAnimation { duration: 110 } }
                     Text {
                         x: 12
+                        width: parent.width - x - 36 - 12 - 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Enable gaps"
+                        elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: 14
                         color: Theme.text
@@ -572,7 +576,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: 240
+                    width: 232
                     height: parent.height
                     radius: 10
                     color: Theme.surface
@@ -628,7 +632,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: parent.width - 150 - 150 - 240 - 30
+                    width: parent.width - 160 - 160 - 232 - 30
                     height: parent.height
                     radius: 10
                     color: resetHover.containsMouse ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.22) : Theme.surface

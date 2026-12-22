@@ -1,0 +1,9 @@
+[Unit]
+Description=Picom X11 compositor
+ConditionEnvironment=DISPLAY
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/picom
+Restart=on-failure
+RestartSec=2

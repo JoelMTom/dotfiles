@@ -5,38 +5,3 @@ Xft.hintstyle:	hintslight
 Xft.rgba:	rgb
 Xft.lcdfilter:	lcddefault
 Xft.dpi: 108
-
-! window padding
-st.borderpx: 20
-
-!-- values between 0.1  - 1.0 --! 
-
-st.alpha: 1.0 
-st.font:           JetBrainsMono Nerd Font:style:medium:pixelsize=15
-
-! Tokyo Night (Night), matching Ghostty
-*foreground:   #c0caf5
-*background:   #1a1b26
-*cursorColor:  #c0caf5
-
-*color0:       #15161e
-*color1:       #f7768e
-*color2:       #9ece6a
-*color3:       #e0af68
-*color4:       #7aa2f7
-*color5:       #bb9af7
-*color6:       #7dcfff
-*color7:       #a9b1d6
-*color8:       #414868
-*color9:       #f7768e
-*color10:      #9ece6a
-*color11:      #e0af68
-*color12:      #7aa2f7
-*color13:      #bb9af7
-*color14:      #7dcfff
-*color15:      #c0caf5
-
-tabbed.selfgcolor:   #c0caf5
-tabbed.selbgcolor:   #283457
-tabbed.normfgcolor:  #a9b1d6
-tabbed.normbgcolor:  #1a1b26

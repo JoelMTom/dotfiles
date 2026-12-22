@@ -21,9 +21,14 @@ configure_chadwm_theme() {
   sed -i -E 's|^#include "themes/[^"]+\.h"|#include "themes/tokyonight.h"|' "$root/chadwm/config.def.h" &&
     sed -i -E 's|^static const char \*fonts\[\].*|static const char *fonts[]          = { "JetBrainsMono Nerd Font:style=medium:size=12" };|' "$root/chadwm/config.def.h" &&
     sed -i -E 's|^(\. .*/bar_themes/)[^ ]+|\1tokyonight|' "$root/scripts/bar.sh" &&
-    sed -i 's@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service || &@' "$root/scripts/run.sh" &&
-    grep -q 'theme/Xresources' "$root/scripts/run.sh" ||
-      sed -i '/xrdb merge ~\/.Xresources/a xrdb merge ~/.config/theme/Xresources 2>/dev/null' "$root/scripts/run.sh"
+    sed -i -E '
+      /^[[:space:]]*xrdb merge /d
+      s@^[[:space:]]*xbacklight -set [0-9]+ &@light -S 50 \&@
+      s@^[[:space:]]*light -S [0-9]+ &@light -S 50 \&@
+      /^[[:space:]]*picom &$/d
+      s@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service \&@
+      s@^systemctl --user restart quickshell-bar\.service \|\|.*@systemctl --user restart quickshell-bar.service \&@
+    ' "$root/scripts/run.sh"
 }
 
 configure_chadwm_workspaces() {
@@ -55,6 +60,19 @@ configure_chadwm_shortcuts() {
   grep -q 'XK_w,.*settings\.sh' "$config" && return 0
   sed -i '/XK_Return, *spawn, *SHCMD("ghostty")/a\    { MODKEY,                           XK_w,       spawn,          SHCMD("~/.config/chadwm/scripts/settings.sh") },' "$config"
   grep -q 'XK_w,.*settings\.sh' "$config"
+}
+
+configure_chadwm_cleanup() {
+  local config="$dot_config_dir/chadwm/chadwm/config.def.h"
+  # Replace the removed eww launcher, drop the eww rule and stale st binding,
+  # and remove tag shortcuts for tags 6-9 that do not exist.
+  sed -i -E '
+    s|^static const char\* eww\[\].*|static const char* launcher_cmd[] = { "rofi", "-show", "drun", NULL };|
+    s|\{ eww, *"|\{ launcher_cmd, "|
+    /^ *\{ "eww",/d
+    s/SHCMD\("st"\)/SHCMD("ghostty")/
+    /TAGKEYS\( *XK_[6789],/d
+  ' "$config"
 }
 
 configure_chadwm_layout() {
@@ -93,9 +111,10 @@ install_dwm() {
     configure_chadwm_theme || exit 1
     configure_chadwm_workspaces || exit 1
     configure_chadwm_shortcuts || exit 1
+    configure_chadwm_cleanup || exit 1
     configure_chadwm_layout || exit 1
     cd "$source_dir"
-    sudo make clean install
+    make clean && make && sudo make install
   else
     _wirteLog 2 "dwm install failed"
     exit -1

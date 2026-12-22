@@ -21,4 +21,7 @@ fi
 if [ -f "$_theme_dir/yazi/theme.toml" ]; then
   export YAZI_CONFIG_HOME="$_theme_dir/yazi"
 fi
+if [ -f "$_theme_dir/fzf" ]; then
+  export FZF_DEFAULT_OPTS_FILE="$_theme_dir/fzf"
+fi
 unset _theme_dir

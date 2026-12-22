@@ -53,5 +53,11 @@ if [ -d $xinitdir/xinitrc.d ] ; then
 fi
 
 # xinitrc.d imports DISPLAY and XAUTHORITY into the user manager.
-systemctl --user restart x11-lock.service x11-suspend.service quickshell-power.service
+systemctl --user restart x11-lock.service x11-suspend.service quickshell-power.service picom.service
+systemctl --user restart xdg-desktop-portal.service xdg-desktop-portal-gtk.service 2>/dev/null
+
+if [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]; then
+    /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+fi
+
 exec $dwm
