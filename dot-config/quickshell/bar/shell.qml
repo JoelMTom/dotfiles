@@ -422,6 +422,7 @@ ShellRoot {
                         id: systemChip
                         iconSource: Qt.resolvedUrl("icons/cpu.svg")
                         iconLevel: (desktop.stats.cpu ?? 0) / 100
+                        iconSize: 22
                         tint: Theme.purple
                         selected: root.page === "system"
                         onClicked: root.toggle("system", systemChip)
