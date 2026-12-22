@@ -31,7 +31,6 @@ Rectangle {
             text: chip.icon
             font.family: Theme.icons
             font.pixelSize: chip.iconSize
-            font.weight: Font.Medium
             color: chip.selected ? Theme.base : chip.tint
             height: chip.height
         }

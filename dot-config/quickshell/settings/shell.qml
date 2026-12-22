@@ -7,7 +7,7 @@ FloatingWindow {
     title: "chadwm settings"
     visible: true
     implicitWidth: 760
-    implicitHeight: 660
+    implicitHeight: 728
     color: "transparent"
     onClosed: Qt.quit()
 
@@ -26,9 +26,9 @@ FloatingWindow {
     })
 
     readonly property var layouts: [
-        { symbol: "[M]", name: "Monocle" },
-        { symbol: "[]=", name: "Tile" },
         { symbol: "[@]", name: "Spiral" },
+        { symbol: "[]=", name: "Tile" },
+        { symbol: "[M]", name: "Monocle" },
         { symbol: "[\\]", name: "Dwindle" },
         { symbol: "H[]", name: "Deck" },
         { symbol: "TTT", name: "Bstack" },
@@ -114,7 +114,7 @@ FloatingWindow {
                         anchors.centerIn: parent
                         text: "󰒓"
                         font.family: Theme.icons
-                        font.pixelSize: 23
+                        font.pixelSize: 25
                         color: Theme.blue
                     }
                 }
@@ -125,14 +125,14 @@ FloatingWindow {
                     Text {
                         text: "chadwm settings"
                         font.family: Theme.font
-                        font.pixelSize: 19
+                        font.pixelSize: 21
                         font.bold: true
                         color: Theme.text
                     }
                     Text {
                         text: "Live controls · " + win.workspaceName + " · " + win.layoutName
                         font.family: Theme.font
-                        font.pixelSize: 11
+                        font.pixelSize: 13
                         color: Theme.muted
                     }
                 }
@@ -152,7 +152,7 @@ FloatingWindow {
                         anchors.centerIn: parent
                         text: "󰅖"
                         font.family: Theme.icons
-                        font.pixelSize: 16
+                        font.pixelSize: 18
                         color: closeMouse.containsMouse ? Theme.red : Theme.muted
                     }
                     MouseArea {
@@ -184,7 +184,7 @@ FloatingWindow {
                     id: layoutTitle
                     text: "LAYOUT"
                     font.family: Theme.font
-                    font.pixelSize: 10
+                    font.pixelSize: 12
                     font.letterSpacing: 1.4
                     font.bold: true
                     color: Theme.muted
@@ -194,7 +194,7 @@ FloatingWindow {
                     anchors.verticalCenter: layoutTitle.verticalCenter
                     text: win.layoutName
                     font.family: Theme.font
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                     color: Theme.cyan
                 }
                 Grid {
@@ -225,14 +225,14 @@ FloatingWindow {
                                 Text {
                                     text: layoutButton.modelData.symbol
                                     font.family: Theme.font
-                                    font.pixelSize: 13
+                                    font.pixelSize: 15
                                     font.bold: true
                                     color: layoutButton.active ? Theme.base : Theme.cyan
                                 }
                                 Text {
                                     text: layoutButton.modelData.name
                                     font.family: Theme.font
-                                    font.pixelSize: 11
+                                    font.pixelSize: 13
                                     color: layoutButton.active ? Theme.base : Theme.text
                                 }
                             }
@@ -305,7 +305,7 @@ FloatingWindow {
                             y: 0
                             text: "Master windows"
                             font.family: Theme.font
-                            font.pixelSize: 12
+                            font.pixelSize: 14
                             color: Theme.text
                         }
                         Text {
@@ -314,7 +314,7 @@ FloatingWindow {
                             anchors.verticalCenter: captionRow.verticalCenter
                             text: String(win.s.nmaster)
                             font.family: Theme.font
-                            font.pixelSize: 12
+                            font.pixelSize: 14
                             font.bold: true
                             color: Theme.purple
                         }
@@ -335,7 +335,7 @@ FloatingWindow {
                                     anchors.centerIn: parent
                                     text: "−"
                                     font.family: Theme.font
-                                    font.pixelSize: 16
+                                    font.pixelSize: 18
                                     color: Theme.text
                                 }
                                 MouseArea {
@@ -363,7 +363,7 @@ FloatingWindow {
                                             width: 5
                                             height: 12
                                             radius: 2.5
-                                            color: index < win.s.nmaster ? Theme.purple : "#353b55"
+                                            color: index < win.s.nmaster ? Theme.purple : Theme.line
                                         }
                                     }
                                 }
@@ -379,7 +379,7 @@ FloatingWindow {
                                     anchors.centerIn: parent
                                     text: "+"
                                     font.family: Theme.font
-                                    font.pixelSize: 16
+                                    font.pixelSize: 18
                                     color: Theme.text
                                 }
                                 MouseArea {
@@ -393,23 +393,92 @@ FloatingWindow {
                         }
                     }
 
-                    SliderRow {
-                        width: parent.width
-                        label: "Outer gap"
-                        display: win.s.outer + " px"
-                        value: win.s.outer
-                        from: 0
-                        to: 48
-                        step: 1
-                        tint: Theme.gold
-                        onMoved: value => win.send("outer " + Math.round(value))
+                }
+            }
+
+            Item {
+                id: themeSection
+                y: 508
+                width: parent.width
+                height: 64
+
+                Text {
+                    id: themeTitle
+                    text: "THEME"
+                    font.family: Theme.font
+                    font.pixelSize: 12
+                    font.letterSpacing: 1.4
+                    font.bold: true
+                    color: Theme.muted
+                }
+                Text {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: themeTitle.verticalCenter
+                    text: Theme.themeNames[Theme.current] || Theme.current
+                    font.family: Theme.font
+                    font.pixelSize: 13
+                    color: Theme.cyan
+                }
+                Row {
+                    id: themeRow
+                    anchors.top: themeTitle.bottom
+                    anchors.topMargin: 10
+                    spacing: 8
+                    Repeater {
+                        model: Theme.themeIds
+                        delegate: Rectangle {
+                            id: themeButton
+                            required property string modelData
+                            readonly property bool active: Theme.current === modelData
+                            readonly property var palette: Theme.palettes[modelData]
+                            width: 168
+                            height: 34
+                            radius: 9
+                            color: active ? Theme.blue : themeHover.containsMouse ? Theme.hover : Theme.surface
+                            border.width: 1
+                            border.color: active ? Theme.blue : Theme.line
+                            Behavior on color { ColorAnimation { duration: 110 } }
+                            Behavior on border.color { ColorAnimation { duration: 110 } }
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 8
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 3
+                                    Repeater {
+                                        model: ["base", "blue", "cyan", "purple"]
+                                        delegate: Rectangle {
+                                            required property string modelData
+                                            width: 9
+                                            height: 9
+                                            radius: 4.5
+                                            color: themeButton.palette[modelData]
+                                        }
+                                    }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Theme.themeNames[themeButton.modelData] || themeButton.modelData
+                                    font.family: Theme.font
+                                    font.pixelSize: 13
+                                    color: themeButton.active ? Theme.base : Theme.text
+                                }
+                            }
+                            MouseArea {
+                                id: themeHover
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Theme.setTheme(themeButton.modelData)
+                            }
+                        }
                     }
                 }
             }
 
             Row {
                 id: toggles
-                y: 512
+                y: 584
                 width: parent.width
                 height: 60
                 spacing: 10
@@ -428,7 +497,7 @@ FloatingWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Show bar"
                         font.family: Theme.font
-                        font.pixelSize: 12
+                        font.pixelSize: 14
                         color: Theme.text
                     }
                     Rectangle {
@@ -472,7 +541,7 @@ FloatingWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Enable gaps"
                         font.family: Theme.font
-                        font.pixelSize: 12
+                        font.pixelSize: 14
                         color: Theme.text
                     }
                     Rectangle {
@@ -514,7 +583,7 @@ FloatingWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Tabs"
                         font.family: Theme.font
-                        font.pixelSize: 12
+                        font.pixelSize: 14
                         color: Theme.text
                     }
                     Row {
@@ -543,7 +612,7 @@ FloatingWindow {
                                     anchors.centerIn: parent
                                     text: tabChoice.modelData.label
                                     font.family: Theme.font
-                                    font.pixelSize: 10
+                                    font.pixelSize: 12
                                     color: tabChoice.active ? Theme.base : Theme.text
                                 }
                                 MouseArea {
@@ -562,7 +631,7 @@ FloatingWindow {
                     width: parent.width - 150 - 150 - 240 - 30
                     height: parent.height
                     radius: 10
-                    color: resetHover.containsMouse ? "#4a2f3e" : Theme.surface
+                    color: resetHover.containsMouse ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.22) : Theme.surface
                     border.width: 1
                     border.color: resetHover.containsMouse ? Theme.red : Theme.line
                     Behavior on color { ColorAnimation { duration: 110 } }
@@ -573,13 +642,13 @@ FloatingWindow {
                         Text {
                             text: "󰑐"
                             font.family: Theme.icons
-                            font.pixelSize: 15
+                            font.pixelSize: 17
                             color: resetHover.containsMouse ? Theme.red : Theme.muted
                         }
                         Text {
                             text: "Reset"
                             font.family: Theme.font
-                            font.pixelSize: 12
+                            font.pixelSize: 14
                             color: resetHover.containsMouse ? Theme.red : Theme.text
                         }
                     }
@@ -598,7 +667,7 @@ FloatingWindow {
                 y: parent.height - 28
                 text: "● Applied live"
                 font.family: Theme.font
-                font.pixelSize: 10
+                font.pixelSize: 12
                 color: Theme.green
             }
             Text {
@@ -607,7 +676,7 @@ FloatingWindow {
                 y: parent.height - 28
                 text: "Esc / Super+W to close"
                 font.family: Theme.font
-                font.pixelSize: 10
+                font.pixelSize: 12
                 color: Theme.muted
             }
         }

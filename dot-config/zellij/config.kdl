@@ -319,6 +319,45 @@ themes {
         white "#a9b1d6"
         orange "#ff9e64"
     }
+    oxocarbon {
+        fg "#f2f4f8"
+        bg "#161616"
+        black "#161616"
+        red "#ee5396"
+        green "#42be65"
+        yellow "#ff7eb6"
+        blue "#78a9ff"
+        magenta "#be95ff"
+        cyan "#3ddbd9"
+        white "#dde1e6"
+        orange "#ff7eb6"
+    }
+    nightfox {
+        fg "#cdcecf"
+        bg "#192330"
+        black "#192330"
+        red "#c94f6d"
+        green "#81b29a"
+        yellow "#dbc074"
+        blue "#719cd6"
+        magenta "#9d79d6"
+        cyan "#63cdcf"
+        white "#dfdfe0"
+        orange "#f4a261"
+    }
+    carbonfox {
+        fg "#f2f4f8"
+        bg "#161616"
+        black "#161616"
+        red "#ee5396"
+        green "#25be6a"
+        yellow "#08bdba"
+        blue "#78a9ff"
+        magenta "#be95ff"
+        cyan "#33b1ff"
+        white "#dfdfe0"
+        orange "#3ddbd9"
+    }
 }
 theme "tokyonight_night"
 

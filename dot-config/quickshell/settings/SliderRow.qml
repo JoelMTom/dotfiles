@@ -22,7 +22,7 @@ Item {
         anchors.top: parent.top
         text: root.label
         font.family: Theme.font
-        font.pixelSize: 12
+        font.pixelSize: 14
         color: Theme.text
     }
     Text {
@@ -31,7 +31,7 @@ Item {
         anchors.verticalCenter: caption.verticalCenter
         text: root.display
         font.family: Theme.font
-        font.pixelSize: 11
+        font.pixelSize: 13
         color: Theme.muted
     }
     Rectangle {
@@ -41,7 +41,7 @@ Item {
         width: parent.width - 16
         height: 6
         radius: 3
-        color: "#1c1e2e"
+        color: Theme.surface
         border.color: Theme.line
         border.width: 1
     }

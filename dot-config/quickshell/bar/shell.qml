@@ -6,7 +6,75 @@ ShellRoot {
     id: root
     BarState { id: desktop }
     property string page: ""
-    function toggle(name) { page = page === name ? "" : name }
+    property string shownPage: ""
+    property string pendingPage: ""
+    property real pageReveal: 0
+    property bool menuTargetOpen: false
+    readonly property real pageContentReveal: Math.max(0, (pageReveal - 0.92) / 0.08)
+    property real anchorX: 0
+    property real anchorW: 36
+    property real pendingAnchorX: 0
+    property real pendingAnchorW: 36
+    Timer {
+        id: switchTimer
+        interval: 240
+        onTriggered: {
+            if (root.page === "" || root.pendingPage === "") return
+            root.anchorX = root.pendingAnchorX
+            root.anchorW = root.pendingAnchorW
+            root.shownPage = root.pendingPage
+            root.pendingPage = ""
+            root.menuTargetOpen = true
+            root.pageReveal = 1
+        }
+    }
+    onPageChanged: {
+        if (page === "") {
+            pendingPage = ""
+            switchTimer.stop()
+            menuTargetOpen = false
+            pageReveal = 0
+            return
+        }
+        if (page !== shownPage && (pageReveal > 0.001 || switchTimer.running)) {
+            pendingPage = page
+            menuTargetOpen = false
+            pageReveal = 0
+            switchTimer.restart()
+        } else if (!switchTimer.running) {
+            shownPage = page
+            menuTargetOpen = true
+            pageReveal = 1
+        }
+    }
+    function anchorAt(item) {
+        const p = item.mapToItem(surface, 0, 0)
+        anchorX = p.x + item.width / 2
+        anchorW = item.width
+    }
+    function toggle(name, item) {
+        if (page === name) {
+            page = ""
+            return
+        }
+        if (item) {
+            if (page !== "" && (pageReveal > 0.001 || switchTimer.running)) {
+                const p = item.mapToItem(surface, 0, 0)
+                pendingAnchorX = p.x + item.width / 2
+                pendingAnchorW = item.width
+            } else {
+                anchorAt(item)
+            }
+        }
+        page = name
+    }
+    Behavior on pageReveal {
+        NumberAnimation {
+            duration: root.menuTargetOpen ? 320 : 240
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.24, 0.08, 0.18, 1, 1, 1]
+        }
+    }
     readonly property bool showHistory: page === "notifications"
     onShowHistoryChanged: desktop.send(showHistory ? "history" : "hide")
 
@@ -48,24 +116,39 @@ ShellRoot {
         Behavior on reveal {
             NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
         }
-        implicitHeight: depth + lip
+        implicitHeight: depth + Math.max(lip, root.pageReveal > 0 ? card.targetHeight : 0)
         visible: want || reveal > 0.001
         onWantChanged: if (!want) root.page = ""
         readonly property bool compact: trayX < 1060
         readonly property bool narrow: trayX < 840
+        readonly property real shapeLeft: Math.max(lip, Math.min(width - lip, card.x))
+        readonly property real shapeRight: Math.max(shapeLeft, Math.min(width - lip, card.x + card.width))
+        readonly property real menuHeight: card.height
+        readonly property real menuRadius: Math.max(0, Math.min(card.corner, menuHeight / 2, (shapeRight - shapeLeft) / 2))
+        readonly property real menuLeftFillet: Math.max(0, Math.min(lip, menuHeight / 2, shapeLeft - lip))
+        readonly property real menuRightFillet: Math.max(0, Math.min(lip, menuHeight / 2, width - lip - shapeRight))
+        readonly property real menuBottom: depth + menuHeight
 
-        // Pass clicks through the transparent strip and the native XEmbed tray.
+        // Keep input on the bar strip, the outer edge curves and the expanded
+        // menu, passing clicks through transparent space and the XEmbed tray.
         mask: Region {
+            x: 0
+            y: bar.atBottom ? bar.height - bar.depth - 2 : 0
             width: bar.width
-            height: bar.height
+            height: bar.depth + 2
             Region {
-                intersection: Intersection.Subtract
-                // Extend past the window so only the two inner arcs clip it.
-                x: 1
-                y: bar.atBottom ? -bar.lip - 1 : bar.depth + 1
-                width: bar.width - 2
-                height: 2 * bar.lip
-                radius: bar.lip
+                intersection: Intersection.Combine
+                x: 0
+                y: bar.atBottom ? bar.height - bar.depth - bar.lip - 2 : bar.depth - 2
+                width: bar.lip + 2
+                height: bar.lip + 4
+            }
+            Region {
+                intersection: Intersection.Combine
+                x: bar.width - bar.lip - 2
+                y: bar.atBottom ? bar.height - bar.depth - bar.lip - 2 : bar.depth - 2
+                width: bar.lip + 2
+                height: bar.lip + 4
             }
             Region {
                 intersection: Intersection.Subtract
@@ -74,6 +157,14 @@ ShellRoot {
                 width: bar.trayWidth > 2 ? bar.trayWidth : 0
                 height: bar.nativeHeight
                 radius: Math.round(10 / bar.ratio) // Picom rounds the tray in physical pixels.
+            }
+            Region {
+                intersection: Intersection.Combine
+                x: card.x - bar.menuLeftFillet - 2
+                y: card.y - 2
+                width: root.pageReveal > 0 ? card.width + bar.menuLeftFillet + bar.menuRightFillet + 4 : 0
+                height: root.pageReveal > 0 ? card.height + 4 : 0
+                radius: Math.round(card.corner)
             }
         }
 
@@ -88,29 +179,84 @@ ShellRoot {
                 preferredRendererType: Shape.CurveRenderer
                 transform: Scale { origin.y: bar.height / 2; yScale: bar.atBottom ? -1 : 1 }
                 ShapePath {
-                    fillColor: "#f21a1b26"
-                    strokeColor: Theme.line
-                    strokeWidth: 1
+                    fillColor: Theme.base
+                    strokeWidth: 0
                     startX: -1
                     startY: -1
-                    PathLine { x: -1; y: bar.height }
+                    PathLine { x: -1; y: bar.depth + bar.lip }
                     PathQuad {
                         controlX: 0; controlY: bar.depth
                         x: bar.lip; y: bar.depth
                     }
+                    PathLine { x: bar.shapeLeft - bar.menuLeftFillet; y: bar.depth }
+                    PathQuad {
+                        controlX: bar.shapeLeft; controlY: bar.depth
+                        x: bar.shapeLeft; y: bar.depth + bar.menuLeftFillet
+                    }
+                    PathLine { x: bar.shapeLeft; y: bar.menuBottom - bar.menuRadius }
+                    PathQuad {
+                        controlX: bar.shapeLeft; controlY: bar.menuBottom
+                        x: bar.shapeLeft + bar.menuRadius; y: bar.menuBottom
+                    }
+                    PathLine { x: bar.shapeRight - bar.menuRadius; y: bar.menuBottom }
+                    PathQuad {
+                        controlX: bar.shapeRight; controlY: bar.menuBottom
+                        x: bar.shapeRight; y: bar.menuBottom - bar.menuRadius
+                    }
+                    PathLine { x: bar.shapeRight; y: bar.depth + bar.menuRightFillet }
+                    PathQuad {
+                        controlX: bar.shapeRight; controlY: bar.depth
+                        x: bar.shapeRight + bar.menuRightFillet; y: bar.depth
+                    }
                     PathLine { x: bar.width - bar.lip; y: bar.depth }
                     PathQuad {
                         controlX: bar.width; controlY: bar.depth
-                        x: bar.width + 1; y: bar.height
+                        x: bar.width + 1; y: bar.depth + bar.lip
                     }
                     PathLine { x: bar.width + 1; y: -1 }
                     PathLine { x: -1; y: -1 }
+                }
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: Theme.blue
+                    strokeWidth: 1.5
+                    startX: -1
+                    startY: bar.depth + bar.lip
+                    PathQuad {
+                        controlX: 0; controlY: bar.depth
+                        x: bar.lip; y: bar.depth
+                    }
+                    PathLine { x: bar.shapeLeft - bar.menuLeftFillet; y: bar.depth }
+                    PathQuad {
+                        controlX: bar.shapeLeft; controlY: bar.depth
+                        x: bar.shapeLeft; y: bar.depth + bar.menuLeftFillet
+                    }
+                    PathLine { x: bar.shapeLeft; y: bar.menuBottom - bar.menuRadius }
+                    PathQuad {
+                        controlX: bar.shapeLeft; controlY: bar.menuBottom
+                        x: bar.shapeLeft + bar.menuRadius; y: bar.menuBottom
+                    }
+                    PathLine { x: bar.shapeRight - bar.menuRadius; y: bar.menuBottom }
+                    PathQuad {
+                        controlX: bar.shapeRight; controlY: bar.menuBottom
+                        x: bar.shapeRight; y: bar.menuBottom - bar.menuRadius
+                    }
+                    PathLine { x: bar.shapeRight; y: bar.depth + bar.menuRightFillet }
+                    PathQuad {
+                        controlX: bar.shapeRight; controlY: bar.depth
+                        x: bar.shapeRight + bar.menuRightFillet; y: bar.depth
+                    }
+                    PathLine { x: bar.width - bar.lip; y: bar.depth }
+                    PathQuad {
+                        controlX: bar.width; controlY: bar.depth
+                        x: bar.width + 1; y: bar.depth + bar.lip
+                    }
                 }
             }
             Item {
                 width: parent.width
                 height: bar.depth
-                y: bar.atBottom ? bar.lip : 0
+                y: bar.atBottom ? bar.height - bar.depth : 0
                 HoverHandler { id: overBar }
 
                 Row {
@@ -120,7 +266,7 @@ ShellRoot {
                     spacing: 5
                     Chip {
                         icon: ""
-                        iconSize: 19
+                        iconSize: 21
                         tint: Theme.cyan
                         onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
                     }
@@ -160,13 +306,14 @@ ShellRoot {
                         }
                     }
                     Chip {
+                        id: mediaChip
                         visible: desktop.player !== null && !bar.narrow
                         icon: desktop.player?.isPlaying ? "󰎈" : "󰏤"
                         tint: Theme.purple
                         label: bar.compact ? "" : desktop.player?.trackTitle || desktop.player?.identity || ""
                         maxLabelWidth: Math.max(0, Math.min(250, clock.x - x - 65))
                         selected: root.page === "media"
-                        onClicked: root.toggle("media")
+                        onClicked: root.toggle("media", mediaChip)
                     }
                 }
 
@@ -176,7 +323,7 @@ ShellRoot {
                     icon: "󰃭"
                     label: Qt.formatDateTime(desktop.today, bar.compact ? "HH:mm" : "ddd, dd MMM  ·  HH:mm")
                     selected: root.page === "calendar"
-                    onClicked: root.toggle("calendar")
+                    onClicked: root.toggle("calendar", clock)
                 }
 
                 Row {
@@ -185,26 +332,29 @@ ShellRoot {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 3
                     Chip {
+                        id: updatesChip
                         icon: "󰏔"
                         tint: Theme.green
                         label: String(desktop.updates.length)
                         visible: desktop.updates.length > 0 && !bar.compact
-                        onClicked: root.toggle("system")
+                        onClicked: root.toggle("system", updatesChip)
                     }
                     Chip {
+                        id: systemChip
                         icon: "󰓅"
                         tint: Theme.purple
                         selected: root.page === "system"
-                        onClicked: root.toggle("system")
+                        onClicked: root.toggle("system", systemChip)
                     }
                     Chip {
+                        id: noticesChip
                         icon: desktop.notifications.paused ? "󰂛" : "󰂚"
                         tint: desktop.notifications.paused ? Theme.gold : Theme.blue
                         label: desktop.notifications.waiting ? String(desktop.notifications.waiting) : ""
                         selected: root.page === "notifications"
                         onClicked: event => {
                             if (event.button === Qt.RightButton) desktop.send("pause")
-                            else root.toggle("notifications")
+                            else root.toggle("notifications", noticesChip)
                         }
                     }
                     Rectangle {
@@ -218,15 +368,17 @@ ShellRoot {
                                 id: wifi
                                 icon: desktop.wifiIcon
                                 tint: desktop.network ? Theme.cyan : Theme.muted
-                                onClicked: root.toggle("controls")
+                                onClicked: root.toggle("controls", wifi)
                             }
                             Chip {
+                                id: bluetoothChip
                                 icon: desktop.adapter?.enabled ? "󰂯" : "󰂲"
                                 tint: desktop.adapter?.enabled ? Theme.blue : Theme.muted
                                 visible: !!desktop.adapter && !bar.narrow
-                                onClicked: root.toggle("controls")
+                                onClicked: root.toggle("controls", bluetoothChip)
                             }
                             Chip {
+                                id: volumeChip
                                 icon: desktop.volumeIcon
                                 tint: desktop.audio?.muted ? Theme.red : Theme.purple
                                 label: bar.compact || !desktop.audio || desktop.audio.muted ? "" : desktop.volume + "%"
@@ -234,26 +386,67 @@ ShellRoot {
                                 onClicked: event => {
                                     if (event.button !== Qt.LeftButton && desktop.audio)
                                         desktop.audio.muted = !desktop.audio.muted
-                                    else root.toggle("controls")
+                                    else root.toggle("controls", volumeChip)
                                 }
                             }
                             Chip {
+                                id: brightnessChip
                                 icon: "󰃠"
                                 tint: Theme.gold
                                 visible: desktop.stats.brightness != null && !bar.narrow
                                 label: bar.compact ? "" : desktop.brightness + "%"
                                 onScrolled: direction => desktop.setBrightness(desktop.brightness + direction * 5)
-                                onClicked: root.toggle("controls")
+                                onClicked: root.toggle("controls", brightnessChip)
                             }
                             Chip {
+                                id: batteryChip
                                 visible: !!desktop.battery?.isPresent
                                 icon: desktop.batteryIcon
                                 label: (desktop.low ? "Low  " : "") + desktop.charge + "%"
                                 tint: desktop.low ? Theme.red : Theme.green
-                                background: desktop.low ? "#512f46" : "transparent"
-                                onClicked: root.toggle("controls")
+                                background: desktop.low ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.22) : "transparent"
+                                onClicked: root.toggle("controls", batteryChip)
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            id: card
+            visible: root.pageReveal > 0
+            readonly property real targetWidth: root.shownPage === "wifi" ? 260 : 354
+            readonly property real targetHeight: body.implicitHeight + (root.shownPage === "wifi" ? 22 : 36)
+            readonly property real startWidth: Math.min(root.anchorW, 64)
+            readonly property real startX: Math.max(8, Math.min(bar.width - startWidth - 8,
+                root.anchorX - startWidth / 2))
+            readonly property real targetX: root.shownPage === "calendar"
+                ? Math.round((bar.width - targetWidth) / 2)
+                : root.shownPage === "media" ? bar.lip * 2
+                : Math.min(bar.trayX, bar.width - bar.lip * 2) - targetWidth
+            width: startWidth + (targetWidth - startWidth) * root.pageReveal
+            height: targetHeight * root.pageReveal
+            x: startX + (targetX - startX) * root.pageReveal
+            y: bar.atBottom ? bar.height - bar.depth - height : bar.depth
+            readonly property real corner: 8 + 6 * root.pageReveal
+            color: "transparent"
+            HoverHandler { id: overPopup }
+            Loader {
+                id: body
+                width: Math.max(0, card.targetWidth - 36)
+                anchors.centerIn: parent
+                active: root.pageReveal > 0
+                opacity: root.pageContentReveal
+                sourceComponent: {
+                    switch (root.shownPage) {
+                    case "calendar": return calendar
+                    case "controls": return controlCenter
+                    case "media": return media
+                    case "system": return monitor
+                    case "notifications": return notices
+                    case "wifi": return tooltip
+                    default: return null
                     }
                 }
             }
@@ -268,60 +461,15 @@ ShellRoot {
     Timer {
         interval: 350
         running: wifi.hovered && root.page === ""
-        onTriggered: if (wifi.hovered) root.page = "wifi"
+        onTriggered: if (wifi.hovered) {
+            root.anchorAt(wifi)
+            root.page = "wifi"
+        }
     }
     Connections {
         target: wifi
         function onHoveredChanged() {
             if (!wifi.hovered && root.page === "wifi") root.page = ""
-        }
-    }
-    Window {
-        id: popup
-        title: "Tokyo dropdown"
-        flags: Qt.X11BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
-        color: "transparent"
-        property string shown: ""
-        Connections {
-            target: root
-            function onPageChanged() {
-                if (root.page !== "") popup.shown = root.page
-            }
-        }
-        visible: bar.visible && (root.page !== "" || card.opacity > 0)
-        width: shown === "wifi" ? 260 : 354
-        height: card.height + 8
-        x: bar.screen.x + (shown === "calendar" ? Math.round((bar.width - width) / 2)
-                         : shown === "media" ? 10 : Math.min(bar.trayX, bar.width - 10) - width)
-        y: bar.screen.y + (bar.atBottom ? bar.screen.height - bar.depth - height : bar.depth)
-        Rectangle {
-            id: card
-            width: parent.width
-            height: body.implicitHeight + (popup.shown === "wifi" ? 22 : 36)
-            radius: 14
-            color: "#fc1a1b26"
-            border.color: Theme.line
-            opacity: root.page !== "" ? 1 : 0
-            y: 8 * (bar.atBottom ? 1 - opacity : opacity)
-            Behavior on opacity { NumberAnimation { duration: 155; easing.type: Easing.OutCubic } }
-            HoverHandler { id: overPopup }
-            Loader {
-                id: body
-                width: parent.width - 36
-                anchors.centerIn: parent
-                active: popup.visible
-                sourceComponent: {
-                    switch (popup.shown) {
-                    case "calendar": return calendar
-                    case "controls": return controlCenter
-                    case "media": return media
-                    case "system": return monitor
-                    case "notifications": return notices
-                    case "wifi": return tooltip
-                    default: return null
-                    }
-                }
-            }
         }
     }
     Component { id: calendar; CalendarView { today: desktop.today } }

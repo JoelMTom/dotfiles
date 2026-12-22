@@ -33,8 +33,8 @@ ShellRoot {
         property string pending: ""
         property string message: ""
         readonly property int lip: 16
-        readonly property color blue: "#7aa2f7"
-        readonly property color red: "#f7768e"
+        readonly property color blue: Theme.blue
+        readonly property color red: Theme.red
         readonly property string icons: "JetBrainsMono Nerd Font"
         Behavior on reveal {
             NumberAnimation {
@@ -100,9 +100,9 @@ ShellRoot {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeWidth: 1.5
-                    strokeColor: hover.hovered ? panel.blue : "#414868"
+                    strokeColor: hover.hovered ? Theme.blue : Theme.line
                     Behavior on strokeColor { ColorAnimation { duration: 140 } }
-                    fillColor: "#1a1b26"
+                    fillColor: Theme.base
                     startX: 0
                     startY: edge.height + 1
                     PathQuad {
@@ -136,10 +136,10 @@ ShellRoot {
 
                 Repeater {
                     model: [
-                        { label: "Lock", icon: "", tint: "#7dcfff", args: ["loginctl", "lock-session", "auto"] },
-                        { label: "Sleep", icon: "", tint: "#bb9af7", args: ["systemctl", "suspend"] },
-                        { label: "Restart", icon: "", tint: "#e0af68", args: ["systemctl", "reboot"], confirm: true },
-                        { label: "Shut down", icon: "", tint: "#f7768e", args: ["systemctl", "poweroff"], confirm: true }
+                        { label: "Lock", icon: "", tint: Theme.cyan, args: ["loginctl", "lock-session", "auto"] },
+                        { label: "Sleep", icon: "", tint: Theme.purple, args: ["systemctl", "suspend"] },
+                        { label: "Restart", icon: "", tint: Theme.gold, args: ["systemctl", "reboot"], confirm: true },
+                        { label: "Shut down", icon: "", tint: Theme.red, args: ["systemctl", "poweroff"], confirm: true }
                     ]
                     delegate: Rectangle {
                         id: row
@@ -148,24 +148,22 @@ ShellRoot {
                         width: parent.width
                         height: 40
                         radius: 11
-                        color: armed ? modelData.tint : enabled && mouse.containsMouse ? "#283457" : "transparent"
+                        color: armed ? modelData.tint : enabled && mouse.containsMouse ? Theme.hover : "transparent"
                         Behavior on color { ColorAnimation { duration: 110 } }
                         Text {
                             x: 14
                             anchors.verticalCenter: parent.verticalCenter
                             font.family: panel.icons
-                            font.weight: Font.Medium
                             font.pixelSize: 18
-                            color: row.armed ? "#1a1b26" : row.modelData.tint
+                            color: row.armed ? Theme.base : row.modelData.tint
                             text: row.modelData.icon
                         }
                         Text {
                             x: 48
                             anchors.verticalCenter: parent.verticalCenter
                             font.family: "JetBrainsMono Nerd Font"
-                            font.weight: Font.Medium
                             font.pixelSize: 14
-                            color: row.armed ? "#1a1b26" : "#c0caf5"
+                            color: row.armed ? Theme.base : Theme.text
                             text: row.modelData.label + (row.armed ? "?" : "")
                         }
                         MouseArea {
@@ -185,9 +183,8 @@ ShellRoot {
                 anchors.verticalCenter: toggle.verticalCenter
                 opacity: panel.contentReveal
                 font.family: "JetBrainsMono Nerd Font"
-                font.weight: Font.Medium
                 font.pixelSize: 12
-                color: panel.message ? panel.red : "#a9b1d6"
+                color: panel.message ? panel.red : Theme.text
                 text: panel.message || (panel.pending ? "Click again" : "Power")
             }
             MouseArea {
@@ -213,7 +210,7 @@ ShellRoot {
                     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     ShapePath {
                         fillColor: "transparent"
-                        strokeColor: toggle.containsMouse ? "#7dcfff" : panel.blue
+                        strokeColor: toggle.containsMouse ? Theme.cyan : panel.blue
                         Behavior on strokeColor { ColorAnimation { duration: 140 } }
                         strokeWidth: 2.4
                         capStyle: ShapePath.RoundCap

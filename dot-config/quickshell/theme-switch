@@ -1,0 +1,438 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEME="${1:-}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+CONFIG_SRC="$(cd "$SCRIPT_DIR/.." && pwd)"
+STATE_FILE="$CONFIG_HOME/quickshell-theme"
+RUNTIME="$CONFIG_HOME/theme"
+
+if [ -z "$THEME" ]; then
+    THEME="$(cat "$STATE_FILE" 2>/dev/null | tr -d '[:space:]' || true)"
+fi
+THEME="${THEME:-tokyonight}"
+case "$THEME" in
+    tokyonight|oxocarbon|nightfox|carbonfox) ;;
+    *) echo "Unknown theme: ${THEME:-<empty>}" >&2; exit 1 ;;
+esac
+
+mkdir -p "$RUNTIME/yazi" "$CONFIG_HOME/rofi/themes" "$CONFIG_HOME/dunst/dunstrc.d"
+printf '%s\n' "$THEME" > "$STATE_FILE"
+
+case "$THEME" in
+    oxocarbon)
+        GHOSTTY_THEME="oxocarbon"
+        STARSHIP_PALETTE="oxocarbon"
+        ZELLIJ_THEME="oxocarbon"
+        TMUX_THEME="oxocarbon"
+        ;;
+    nightfox)
+        GHOSTTY_THEME="nightfox"
+        STARSHIP_PALETTE="nightfox"
+        ZELLIJ_THEME="nightfox"
+        TMUX_THEME="nightfox"
+        ;;
+    carbonfox)
+        GHOSTTY_THEME="carbonfox"
+        STARSHIP_PALETTE="carbonfox"
+        ZELLIJ_THEME="carbonfox"
+        TMUX_THEME="carbonfox"
+        ;;
+    *)
+        GHOSTTY_THEME="tokyonight_night"
+        STARSHIP_PALETTE="tokyonight_night"
+        ZELLIJ_THEME="tokyonight_night"
+        TMUX_THEME="night"
+        ;;
+esac
+
+# Ghostty
+cp "$CONFIG_SRC/ghostty/themes/$GHOSTTY_THEME" "$RUNTIME/ghostty.conf"
+if command -v pkill >/dev/null 2>&1; then
+    pkill -USR2 -x ghostty >/dev/null 2>&1 || true
+fi
+
+# Rofi
+cp "$CONFIG_SRC/rofi/themes/$THEME.rasi" "$CONFIG_HOME/rofi/themes/active.rasi"
+
+# Fzf
+cp "$CONFIG_SRC/fzf/$THEME" "$RUNTIME/fzf"
+
+# Yazi
+cp "$CONFIG_SRC/yazi/themes/$THEME.toml" "$RUNTIME/yazi/theme.toml"
+
+# Starship
+sed "s|^palette = .*|palette = \"$STARSHIP_PALETTE\"|" \
+    "$CONFIG_SRC/starship.toml" > "$RUNTIME/starship.toml"
+
+# Zellij
+sed "s|^theme \".*\"|theme \"$ZELLIJ_THEME\"|" \
+    "$CONFIG_SRC/zellij/config.kdl" > "$RUNTIME/zellij.kdl"
+
+# Dunst drop-in
+case "$THEME" in
+    oxocarbon)
+        cat > "$CONFIG_HOME/dunst/dunstrc.d/active.conf" <<'EOF'
+[global]
+    background = "#161616"
+    foreground = "#f2f4f8"
+
+[urgency_low]
+    background = "#1f1f1f"
+    highlight = "#3ddbd9"
+    frame_color = "#3ddbd9"
+    format = "<b><span foreground='#3ddbd9'>%s</span></b>\n%b"
+
+[urgency_normal]
+    highlight = "#78a9ff"
+    frame_color = "#78a9ff"
+    format = "<b><span foreground='#78a9ff'>%s</span></b>\n%b"
+
+[urgency_critical]
+    background = "#393939"
+    highlight = "#ee5396"
+    frame_color = "#ee5396"
+    format = "<b><span foreground='#ee5396'>%s</span></b>\n%b"
+EOF
+        ;;
+    nightfox)
+        cat > "$CONFIG_HOME/dunst/dunstrc.d/active.conf" <<'EOF'
+[global]
+    background = "#192330"
+    foreground = "#cdcecf"
+
+[urgency_low]
+    background = "#131a24"
+    highlight = "#63cdcf"
+    frame_color = "#63cdcf"
+    format = "<b><span foreground='#63cdcf'>%s</span></b>\n%b"
+
+[urgency_normal]
+    highlight = "#719cd6"
+    frame_color = "#719cd6"
+    format = "<b><span foreground='#719cd6'>%s</span></b>\n%b"
+
+[urgency_critical]
+    background = "#29394f"
+    highlight = "#c94f6d"
+    frame_color = "#c94f6d"
+    format = "<b><span foreground='#c94f6d'>%s</span></b>\n%b"
+EOF
+        ;;
+    carbonfox)
+        cat > "$CONFIG_HOME/dunst/dunstrc.d/active.conf" <<'EOF'
+[global]
+    background = "#161616"
+    foreground = "#f2f4f8"
+
+[urgency_low]
+    background = "#0c0c0c"
+    highlight = "#33b1ff"
+    frame_color = "#33b1ff"
+    format = "<b><span foreground='#33b1ff'>%s</span></b>\n%b"
+
+[urgency_normal]
+    highlight = "#78a9ff"
+    frame_color = "#78a9ff"
+    format = "<b><span foreground='#78a9ff'>%s</span></b>\n%b"
+
+[urgency_critical]
+    background = "#252525"
+    highlight = "#ee5396"
+    frame_color = "#ee5396"
+    format = "<b><span foreground='#ee5396'>%s</span></b>\n%b"
+EOF
+        ;;
+    *)
+        cat > "$CONFIG_HOME/dunst/dunstrc.d/active.conf" <<'EOF'
+[global]
+    background = "#1a1b26"
+    foreground = "#c0caf5"
+
+[urgency_low]
+    background = "#16161e"
+    highlight = "#7dcfff"
+    frame_color = "#7dcfff"
+    format = "<b><span foreground='#7dcfff'>%s</span></b>\n%b"
+
+[urgency_normal]
+    highlight = "#7aa2f7"
+    frame_color = "#7aa2f7"
+    format = "<b><span foreground='#7aa2f7'>%s</span></b>\n%b"
+
+[urgency_critical]
+    background = "#292e42"
+    highlight = "#f7768e"
+    frame_color = "#f7768e"
+    format = "<b><span foreground='#f7768e'>%s</span></b>\n%b"
+EOF
+        ;;
+esac
+if command -v dunstctl >/dev/null 2>&1; then
+    dunstctl reload >/dev/null 2>&1 || true
+fi
+
+# Xresources for st/terminal X apps
+case "$THEME" in
+    oxocarbon)
+        cat > "$RUNTIME/Xresources" <<'EOF'
+*foreground:   #dde1e6
+*background:   #161616
+*cursorColor:  #dde1e6
+*color0:       #262626
+*color1:       #33b1ff
+*color2:       #be95ff
+*color3:       #42be65
+*color4:       #78a9ff
+*color5:       #82cfff
+*color6:       #3ddbd9
+*color7:       #f2f4f8
+*color8:       #525252
+*color9:       #33b1ff
+*color10:      #be95ff
+*color11:      #42be65
+*color12:      #78a9ff
+*color13:      #82cfff
+*color14:      #08bdba
+*color15:      #ffffff
+tabbed.selfgcolor:   #f2f4f8
+tabbed.selbgcolor:   #393939
+tabbed.normfgcolor:  #dde1e6
+tabbed.normbgcolor:  #161616
+EOF
+        ;;
+    nightfox)
+        cat > "$RUNTIME/Xresources" <<'EOF'
+*foreground:   #cdcecf
+*background:   #192330
+*cursorColor:  #cdcecf
+*color0:       #393b44
+*color1:       #c94f6d
+*color2:       #81b29a
+*color3:       #dbc074
+*color4:       #719cd6
+*color5:       #9d79d6
+*color6:       #63cdcf
+*color7:       #dfdfe0
+*color8:       #575860
+*color9:       #d16983
+*color10:      #8ebaa4
+*color11:      #e0c989
+*color12:      #86a5d9
+*color13:      #ae8adf
+*color14:      #7bd1d3
+*color15:      #e4e4e5
+tabbed.selfgcolor:   #cdcecf
+tabbed.selbgcolor:   #2b3b51
+tabbed.normfgcolor:  #aeafb0
+tabbed.normbgcolor:  #192330
+EOF
+        ;;
+    carbonfox)
+        cat > "$RUNTIME/Xresources" <<'EOF'
+*foreground:   #f2f4f8
+*background:   #161616
+*cursorColor:  #f2f4f8
+*color0:       #282828
+*color1:       #ee5396
+*color2:       #25be6a
+*color3:       #08bdba
+*color4:       #78a9ff
+*color5:       #be95ff
+*color6:       #33b1ff
+*color7:       #dfdfe0
+*color8:       #535353
+*color9:       #ff7eb6
+*color10:      #3ddbd9
+*color11:      #3ddbd9
+*color12:      #82cfff
+*color13:      #d0b3ff
+*color14:      #82cfff
+*color15:      #f2f4f8
+tabbed.selfgcolor:   #f2f4f8
+tabbed.selbgcolor:   #2a2a2a
+tabbed.normfgcolor:  #b6b8bb
+tabbed.normbgcolor:  #161616
+EOF
+        ;;
+    *)
+        cat > "$RUNTIME/Xresources" <<'EOF'
+*foreground:   #c0caf5
+*background:   #1a1b26
+*cursorColor:  #c0caf5
+*color0:       #15161e
+*color1:       #f7768e
+*color2:       #9ece6a
+*color3:       #e0af68
+*color4:       #7aa2f7
+*color5:       #bb9af7
+*color6:       #7dcfff
+*color7:       #a9b1d6
+*color8:       #414868
+*color9:       #f7768e
+*color10:      #9ece6a
+*color11:      #e0af68
+*color12:      #7aa2f7
+*color13:      #bb9af7
+*color14:      #7dcfff
+*color15:      #c0caf5
+tabbed.selfgcolor:   #c0caf5
+tabbed.selbgcolor:   #283457
+tabbed.normfgcolor:  #a9b1d6
+tabbed.normbgcolor:  #1a1b26
+EOF
+        ;;
+esac
+if [ -n "${DISPLAY:-}" ] && command -v xrdb >/dev/null 2>&1; then
+    xrdb -merge "$RUNTIME/Xresources" >/dev/null 2>&1 || true
+fi
+
+# Tmux tokyo-night-tmux accepts extra theme cases
+TMUX_THEMES="$CONFIG_HOME/tmux/plugins/tokyo-night-tmux/src/themes.sh"
+if [ -f "$TMUX_THEMES" ]; then
+    python3 - "$TMUX_THEMES" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+s = p.read_text()
+cases = {
+    "oxocarbon": '''"oxocarbon")
+  declare -A THEME=(
+    ["background"]="#161616"
+    ["foreground"]="#dde1e6"
+    ["black"]="#262626"
+    ["blue"]="#78a9ff"
+    ["cyan"]="#3ddbd9"
+    ["green"]="#42be65"
+    ["magenta"]="#be95ff"
+    ["red"]="#ee5396"
+    ["white"]="#f2f4f8"
+    ["yellow"]="#ff7eb6"
+    ["bblack"]="#262626"
+    ["bblue"]="#78a9ff"
+    ["bcyan"]="#3ddbd9"
+    ["bgreen"]="#42be65"
+    ["bmagenta"]="#be95ff"
+    ["bred"]="#ee5396"
+    ["bwhite"]="#dde1e6"
+    ["byellow"]="#ff7eb6"
+  )
+  ;;
+''',
+    "nightfox": '''"nightfox")
+  declare -A THEME=(
+    ["background"]="#192330"
+    ["foreground"]="#cdcecf"
+    ["black"]="#393b44"
+    ["blue"]="#719cd6"
+    ["cyan"]="#63cdcf"
+    ["green"]="#81b29a"
+    ["magenta"]="#9d79d6"
+    ["red"]="#c94f6d"
+    ["white"]="#dfdfe0"
+    ["yellow"]="#dbc074"
+    ["bblack"]="#29394f"
+    ["bblue"]="#86a5d9"
+    ["bcyan"]="#7bd1d3"
+    ["bgreen"]="#8ebaa4"
+    ["bmagenta"]="#ae8adf"
+    ["bred"]="#d16983"
+    ["bwhite"]="#aeafb0"
+    ["byellow"]="#e0c989"
+  )
+  ;;
+''',
+    "carbonfox": '''"carbonfox")
+  declare -A THEME=(
+    ["background"]="#161616"
+    ["foreground"]="#f2f4f8"
+    ["black"]="#282828"
+    ["blue"]="#78a9ff"
+    ["cyan"]="#33b1ff"
+    ["green"]="#25be6a"
+    ["magenta"]="#be95ff"
+    ["red"]="#ee5396"
+    ["white"]="#dfdfe0"
+    ["yellow"]="#08bdba"
+    ["bblack"]="#353535"
+    ["bblue"]="#82cfff"
+    ["bcyan"]="#82cfff"
+    ["bgreen"]="#3ddbd9"
+    ["bmagenta"]="#d0b3ff"
+    ["bred"]="#ff7eb6"
+    ["bwhite"]="#b6b8bb"
+    ["byellow"]="#3ddbd9"
+  )
+  ;;
+''',
+}
+changed = False
+for name, case in cases.items():
+    if f'"{name}")' not in s:
+        idx = s.rfind('\n*)')
+        if idx != -1:
+            s = s[:idx+1] + case + s[idx+1:]
+            changed = True
+if changed:
+    p.write_text(s)
+PY
+fi
+if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
+    tmux set-option -g @tokyo-night-tmux_theme "$TMUX_THEME" >/dev/null 2>&1 || true
+    if [ -f "$CONFIG_HOME/tmux/plugins/tokyo-night-tmux/tokyo-night.tmux" ]; then
+        tmux run-shell "$CONFIG_HOME/tmux/plugins/tokyo-night-tmux/tokyo-night.tmux" >/dev/null 2>&1 || true
+    fi
+    tmux refresh-client -S >/dev/null 2>&1 || true
+fi
+
+# OpenCode CLI/theme config
+mkdir -p "$CONFIG_HOME/opencode/themes"
+cp "$CONFIG_SRC/quickshell/opencode-themes/oxocarbon.json" "$CONFIG_HOME/opencode/themes/oxocarbon.json"
+cp "$CONFIG_SRC/quickshell/opencode-themes/nightfox.json" "$CONFIG_HOME/opencode/themes/nightfox.json"
+python3 - "$CONFIG_HOME/opencode/cli.json" "$THEME" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+theme = sys.argv[2]
+names = {
+    "tokyonight": "tokyonight",
+    "oxocarbon": "oxocarbon",
+    "nightfox": "nightfox",
+    "carbonfox": "carbonfox",
+}
+try:
+    data = json.loads(path.read_text()) if path.exists() else {}
+    if not isinstance(data, dict):
+        data = {}
+except (OSError, ValueError):
+    data = {}
+theme_cfg = data.get("theme")
+if not isinstance(theme_cfg, dict):
+    theme_cfg = {}
+theme_cfg["name"] = names.get(theme, theme)
+theme_cfg.setdefault("mode", "dark")
+data["theme"] = theme_cfg
+data.setdefault("$schema", "https://opencode.ai/v2/cli.json")
+path.write_text(json.dumps(data, indent=2) + "\n")
+PY
+if command -v opencode >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then
+    timeout 2 opencode reload >/dev/null 2>&1 || true
+fi
+
+# Notify running Neovim instances (when their config has the theme watcher)
+if command -v nvim >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then
+    for sock in /run/user/$(id -u)/nvim.*.0; do
+        [ -S "$sock" ] || continue
+        timeout 1 nvim --server "$sock" --remote-expr \
+            'luaeval("(function() local ok,m=pcall(require,\"config.theme\"); if ok then m.apply() end end)()")' \
+            >/dev/null 2>&1 || true
+    done
+fi
+
+# Chadwm fallback bar colors
+if [ -f "$CONFIG_HOME/chadwm/scripts/bar_themes/$THEME" ] && [ -f "$CONFIG_HOME/chadwm/scripts/bar.sh" ]; then
+    sed -i -E "s|(\. .*/bar_themes/)[^ ]+|\1$THEME|" "$CONFIG_HOME/chadwm/scripts/bar.sh"
+fi

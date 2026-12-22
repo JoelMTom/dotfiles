@@ -10,3 +10,15 @@ export MANPAGER='nvim +Man!'
 export MANWIDTH='999'
 
 export PATH="$HOME/.local/bin:$PATH"
+
+_theme_dir="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
+if [ -f "$_theme_dir/starship.toml" ]; then
+  export STARSHIP_CONFIG="$_theme_dir/starship.toml"
+fi
+if [ -f "$_theme_dir/zellij.kdl" ]; then
+  export ZELLIJ_CONFIG_FILE="$_theme_dir/zellij.kdl"
+fi
+if [ -f "$_theme_dir/yazi/theme.toml" ]; then
+  export YAZI_CONFIG_HOME="$_theme_dir/yazi"
+fi
+unset _theme_dir

@@ -19,8 +19,11 @@ configure_chadwm_theme() {
   local root="$dot_config_dir/chadwm"
   # The build recreates config.h after `make clean`. Keep the stock bar as a fallback.
   sed -i -E 's|^#include "themes/[^"]+\.h"|#include "themes/tokyonight.h"|' "$root/chadwm/config.def.h" &&
+    sed -i -E 's|^static const char \*fonts\[\].*|static const char *fonts[]          = { "JetBrainsMono Nerd Font:style=medium:size=12" };|' "$root/chadwm/config.def.h" &&
     sed -i -E 's|^(\. .*/bar_themes/)[^ ]+|\1tokyonight|' "$root/scripts/bar.sh" &&
-    sed -i 's@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service || &@' "$root/scripts/run.sh"
+    sed -i 's@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service || &@' "$root/scripts/run.sh" &&
+    grep -q 'theme/Xresources' "$root/scripts/run.sh" ||
+      sed -i '/xrdb merge ~\/.Xresources/a xrdb merge ~/.config/theme/Xresources 2>/dev/null' "$root/scripts/run.sh"
 }
 
 configure_chadwm_workspaces() {
@@ -56,7 +59,7 @@ configure_chadwm_shortcuts() {
 
 configure_chadwm_layout() {
   local config="$dot_config_dir/chadwm/chadwm/config.def.h"
-  # Monocle fills the space below the bar. Close inner and outer gaps so
+  # Spiral fills the space below the bar. Close inner and outer gaps so
   # tiled windows sit flush against each other and the workspace edges.
   # Move the former 10px top gap inside the bar, and suppress the extra
   # tab strip that flips it to the bottom.
@@ -65,14 +68,21 @@ configure_chadwm_layout() {
     s/^(static const unsigned int gappo[hv] +)= [0-9]+;/\1= 0;/
     s/^(static const int vertpadbar +)= [0-9]+;/\1= 21;/
     s/^(static const int showtab +)= showtab_auto;/\1= showtab_never;/
+  ' "$config"
 
-    # Swap only the first two layouts and keep Super+T and Super+Shift+F.
-    /^ *\{ "\[\]=", +tile \},/ {
-      N
-      s/^.*\n *\{ "\[M\]", +monocle \},$/    { "[M]",      monocle },    \/* first entry is default *\/\n    { "[]=",      tile },/
-    }
-    /XK_t, +setlayout,/s/layouts\[0\]/layouts[1]/
-    /XK_f, +setlayout,/s/layouts\[1\]/layouts[0]/
+  # Put spiral first (the default layout), keeping tile and monocle next.
+  # T selects tile, Shift+F selects monocle and M selects spiral.
+  sed -i -E '
+    /^ *\{ "\[\]=", +tile *\},.*$/d
+    /^ *\{ "\[M\]", +monocle *\},.*$/d
+    /^ *\{ "\[@\]", +spiral *\},.*$/d
+  ' "$config"
+  sed -i -E '/^static const Layout layouts\[\] = \{/a\    { "[@]",      spiral },    /* first entry is default */\n    { "[]=",      tile },\n    { "[M]",      monocle },' "$config"
+  sed -i -E '
+    /^ *\{ MODKEY, +XK_t, +setlayout,/s/layouts\[[0-9]+\]/layouts[1]/
+    /^ *\{ MODKEY\|ShiftMask, +XK_f, +setlayout,/s/layouts\[[0-9]+\]/layouts[2]/
+    /^ *\{ MODKEY, +XK_m, +setlayout,/s/layouts\[[0-9]+\]/layouts[0]/
+    /^ *\{ ClkLtSymbol, +0, +Button3, +setlayout,/s/layouts\[[0-9]+\]/layouts[0]/
   ' "$config"
 }
 

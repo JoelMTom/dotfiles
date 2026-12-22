@@ -1,0 +1,11 @@
+* {
+    bg-col: #192330;
+    bg-col-light: #212e3f;
+    border-col: #39506d;
+    selected-col: #29394f;
+    blue: #719cd6;
+    fg-col: #cdcecf;
+    fg-col2: #63cdcf;
+    grey: #aeafb0;
+    width: 600;
+}

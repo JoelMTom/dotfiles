@@ -11,7 +11,22 @@ c.colors.webpage.darkmode.enabled = True
 c.tabs.show = 'switching'
 c.statusbar.show = 'in-mode'
 
-config.source("tokyonight/tokyonight.py")
+import os
+from pathlib import Path
+
+_config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+_theme_file = _config_home / "quickshell-theme"
+_theme = "tokyonight"
+try:
+    _theme = _theme_file.read_text().strip() or "tokyonight"
+except OSError:
+    pass
+theme_module = {
+    "oxocarbon": "oxocarbon/oxocarbon.py",
+    "nightfox": "nightfox/nightfox.py",
+    "carbonfox": "carbonfox/carbonfox.py",
+}.get(_theme, "tokyonight/tokyonight.py")
+config.source(theme_module)
 config.bind("ef", "fake-key f", "normal")
 config.bind("ek", "fake-key k", "normal")
 

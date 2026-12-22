@@ -15,7 +15,7 @@ font-synthetic-style = bold,italic,bold-italic
 
 title = "Ghostty"
 gtk-titlebar = false
-theme = tokyonight_night
+config-file = ?~/.config/theme/ghostty.conf
 cursor-style = bar
 
 window-padding-x = 4

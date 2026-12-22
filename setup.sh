@@ -34,3 +34,4 @@ config_tmux
 
 install_stow
 stow -d "${stow_dir}" -t "${target_dir}" --dotfiles --ignore='\.*\.sh|includes|\.git\.*|log|^AGENTS\.md$' -R .
+bash "${stow_dir}/dot-config/quickshell/theme-switch" || true

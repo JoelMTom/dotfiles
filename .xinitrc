@@ -35,6 +35,10 @@ if [ -f "$userresources" ]; then
     fi
 fi
 
+if [ -f "$HOME/.config/theme/Xresources" ]; then
+    $xrdb -merge "$HOME/.config/theme/Xresources" 2>/dev/null
+fi
+
 if [ -f "$usermodmap" ]; then
     $xmodmap "$usermodmap"
 fi

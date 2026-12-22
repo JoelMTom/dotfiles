@@ -1,0 +1,158 @@
+[app]
+overall = { fg = "#f2f4f8", bg = "#161616" }
+
+[mgr]
+cwd = { fg = "#b6b8bb", italic = true }
+
+# Find
+find_keyword  = { fg = "#0c0c0c", bg = "#3ddbd9", bold = true }
+find_position = { fg = "#33b1ff", bg = "#252525", bold = true }
+
+# Marker
+marker_copied   = { fg = "#3ddbd9", bg = "#3ddbd9" }
+marker_cut      = { fg = "#ee5396", bg = "#ee5396" }
+marker_marked   = { fg = "#be95ff", bg = "#be95ff" }
+marker_selected = { fg = "#78a9ff", bg = "#78a9ff" }
+
+# Count
+count_copied   = { fg = "#0c0c0c", bg = "#25be6a" }
+count_cut      = { fg = "#0c0c0c", bg = "#ee5396" }
+count_selected = { fg = "#0c0c0c", bg = "#78a9ff" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#33b1ff" }
+
+[tabs]
+active   = { fg = "#0c0c0c", bg = "#78a9ff" }
+inactive = { fg = "#78a9ff", bg = "#353535" }
+
+[indicator]
+parent  = { bg = "#252525" }
+current = { bg = "#2a2a2a" }
+preview = { bg = "#252525" }
+
+[mode]
+normal_main = { fg = "#0c0c0c", bg = "#78a9ff", bold = true }
+normal_alt  = { fg = "#78a9ff", bg = "#353535" }
+
+select_main = { fg = "#0c0c0c", bg = "#be95ff", bold = true }
+select_alt  = { fg = "#be95ff", bg = "#353535" }
+
+unset_main  = { fg = "#0c0c0c", bg = "#be95ff", bold = true }
+unset_alt   = { fg = "#be95ff", bg = "#353535" }
+
+[status]
+overall   = { fg = "#f2f4f8", bg = "#0c0c0c" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Progress
+progress_label  = { fg = "#b6b8bb", bold = true }
+progress_normal = { fg = "#535353", bg = "#252525" }
+progress_error  = { fg = "#ee5396", bg = "#252525" }
+
+# Permissions
+perm_type  = { fg = "#78a9ff" }
+perm_read  = { fg = "#08bdba" }
+perm_write = { fg = "#ee5396" }
+perm_exec  = { fg = "#25be6a" }
+perm_sep   = { fg = "#535353" }
+
+[pick]
+border   = { fg = "#33b1ff" }
+active   = { fg = "#f2f4f8",  bg = "#2a2a2a" }
+inactive = { fg = "#f2f4f8" }
+
+# Input
+[input]
+border   = { fg = "#33b1ff" }
+title    = { fg = "#33b1ff" }
+value    = { fg = "#be95ff" }
+selected = { bg = "#2a2a2a" }
+
+# Completion
+[cmp]
+border   = { fg = "#33b1ff" }
+active   = { fg = "#f2f4f8", bg = "#2a2a2a" }
+inactive = { fg = "#f2f4f8" }
+
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
+
+# Tasks
+[tasks]
+border  = { fg = "#33b1ff" }
+title   = { fg = "#33b1ff" }
+hovered = { fg = "#f2f4f8", bg="#2a2a2a" }
+
+# Which
+[which]
+border          = { fg = "#33b1ff" }
+cols            = 3
+mask            = { bg = "#0c0c0c" }
+cand            = { fg = "#33b1ff" }
+rest            = { fg = "#78a9ff" }
+desc            = { fg = "#be95ff" }
+separator       = " ➜ "
+separator_style = { fg = "#7b7c7e" }
+
+# Confirm
+[confirm]
+border  = { fg = "#33b1ff" }
+title   = { fg = "#33b1ff" }
+body    = {}
+list    = {}
+btn_yes = { bg = "#2a2a2a" }
+btn_no  = {}
+btn_labels = [ "  [Y]es  ", "  (N)o  " ]
+
+# Spot
+[spot]
+border  = { fg = "#33b1ff" }
+title   = { fg = "#33b1ff" }
+
+# Notify
+[notify]
+title_info  = { fg = "#33b1ff" }
+title_warn  = { fg = "#08bdba" }
+title_error = { fg = "#ee5396" }
+
+icon_error = ""
+icon_warn = ""
+icon_info = ""
+
+# Help
+[help]
+border  = { fg = "#33b1ff" }
+chord   = { fg = "#25be6a" }
+action  = { fg = "#be95ff" }
+hovered = { bg = "#252525" }
+
+[filetype]
+
+rules = [
+	# Images
+	{ mime = "**/image/*", fg = "#08bdba" },
+
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "#be95ff" },
+
+	# Archives
+	{ mime = "**/application/{*zip,rar,7z*,tar,xz,zstd,bzip*,x-tar,x-bzip*,x-7z-compressed,x-xz,x-rar}", fg = "#ee5396" },
+
+	# Documents
+	{ mime = "**/application/{pdf,doc,rtf,vnd.*}", fg = "#33b1ff" },
+
+	# Empty files
+	# { mime = "inode/x-empty", fg = "#ee5396" },
+
+	# Special files
+	# { name = "*", is = "orphan", bg = "#ee5396" },
+	# { name = "*", is = "exec"  , fg = "#25be6a" },
+
+	# Fallback
+	{ url = "*/", fg = "#78a9ff" },
+	{ url = "*", fg = "#f2f4f8" }
+]

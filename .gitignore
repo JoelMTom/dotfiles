@@ -5,6 +5,8 @@ dot-config/chadwm
 dot-config/tmux/plugins
 dot-config/zsh/plugins/
 dot-config/dunst/dunstrc.d/themes/
+dot-config/dunst/dunstrc.d/active.conf
+dot-config/rofi/themes/active.rasi
 log
 bookmarks
 quickmarks
