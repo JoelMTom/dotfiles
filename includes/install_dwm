@@ -42,7 +42,16 @@ configure_chadwm_workspaces() {
     { "qutebrowser",      NULL,        NULL,  1 << 1,  0,       0,       -1 },
     { "zen",              "Navigator", NULL,  1 << 1,  0,       0,       -1 },
     { "Zen",              "Navigator", NULL,  1 << 1,  0,       0,       -1 },
+    /* Keep the QuickShell settings panel centered and out of the tiling deck. */
+    { NULL,               NULL,        "chadwm settings", 0, 1, 1, -1 },
 EOF
+}
+
+configure_chadwm_shortcuts() {
+  local config="$dot_config_dir/chadwm/chadwm/config.def.h"
+  grep -q 'XK_w,.*settings\.sh' "$config" && return 0
+  sed -i '/XK_Return, *spawn, *SHCMD("ghostty")/a\    { MODKEY,                           XK_w,       spawn,          SHCMD("~/.config/chadwm/scripts/settings.sh") },' "$config"
+  grep -q 'XK_w,.*settings\.sh' "$config"
 }
 
 configure_chadwm_layout() {
@@ -73,6 +82,7 @@ install_dwm() {
     _writeLog 0 "Installing chadwm"
     configure_chadwm_theme || exit 1
     configure_chadwm_workspaces || exit 1
+    configure_chadwm_shortcuts || exit 1
     configure_chadwm_layout || exit 1
     cd "$source_dir"
     sudo make clean install
