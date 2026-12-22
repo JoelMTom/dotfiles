@@ -11,3 +11,4 @@ log
 bookmarks
 quickmarks
 AGENTS.md
+__pycache__/

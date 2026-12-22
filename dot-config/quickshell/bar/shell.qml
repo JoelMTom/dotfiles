@@ -78,6 +78,85 @@ ShellRoot {
     readonly property bool showHistory: page === "notifications"
     onShowHistoryChanged: desktop.send(showHistory ? "history" : "hide")
 
+    property bool volumeOsdReady: false
+    property bool volumeOsdShown: false
+    property bool volumeOsdHovered: false
+    property bool volumeOsdDragging: false
+    property real volumeDragStartY: 0
+    property real volumeDragStartValue: 0
+    readonly property bool volumeOsdActive: volumeOsdShown || volumeOsdHovered || volumeOsdDragging
+    property real volumeOsdReveal: volumeOsdActive ? 1 : 0
+    Behavior on volumeOsdReveal {
+        NumberAnimation {
+            duration: root.volumeOsdActive ? 320 : 240
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.24, 0.08, 0.18, 1, 1, 1]
+        }
+    }
+    function showVolumeOsd() {
+        if (!root.volumeOsdReady) return
+        root.volumeOsdShown = true
+        volumeOsdHideTimer.restart()
+    }
+    Timer {
+        id: volumeOsdReadyTimer
+        interval: 1500
+        running: true
+        onTriggered: root.volumeOsdReady = true
+    }
+    Timer {
+        id: volumeOsdHideTimer
+        interval: 1400
+        onTriggered: {
+            if (root.volumeOsdHovered || root.volumeOsdDragging) restart()
+            else root.volumeOsdShown = false
+        }
+    }
+    Connections {
+        target: desktop
+        function onVolumeChanged() { root.showVolumeOsd() }
+        function onMutedChanged() { root.showVolumeOsd() }
+    }
+
+    property bool brightnessOsdReady: false
+    property bool brightnessOsdShown: false
+    property bool brightnessOsdHovered: false
+    property bool brightnessOsdDragging: false
+    property real brightnessDragStartY: 0
+    property real brightnessDragStartValue: 0
+    readonly property bool brightnessOsdActive: brightnessOsdShown || brightnessOsdHovered || brightnessOsdDragging
+    property real brightnessOsdReveal: brightnessOsdActive ? 1 : 0
+    Behavior on brightnessOsdReveal {
+        NumberAnimation {
+            duration: root.brightnessOsdActive ? 320 : 240
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.24, 0.08, 0.18, 1, 1, 1]
+        }
+    }
+    function showBrightnessOsd() {
+        if (!root.brightnessOsdReady) return
+        root.brightnessOsdShown = true
+        brightnessOsdHideTimer.restart()
+    }
+    Timer {
+        id: brightnessOsdReadyTimer
+        interval: 1500
+        running: true
+        onTriggered: root.brightnessOsdReady = true
+    }
+    Timer {
+        id: brightnessOsdHideTimer
+        interval: 1400
+        onTriggered: {
+            if (root.brightnessOsdHovered || root.brightnessOsdDragging) restart()
+            else root.brightnessOsdShown = false
+        }
+    }
+    Connections {
+        target: desktop
+        function onBrightnessChanged() { root.showBrightnessOsd() }
+    }
+
     // Fill the gap between chadwm's reserved bar area and the screen edges.
     // In monocle mode chadwm can move the bar below the windows.
     PanelWindow {
@@ -273,13 +352,13 @@ ShellRoot {
                     Item {
                         width: tags.width
                         height: 26
-                        Rectangle {
-                            x: (desktop.wm.tag ?? 0) * (width + tags.spacing)
-                            width: bar.narrow ? 28 : 36
-                            height: parent.height
-                            radius: 8
-                            color: Theme.blue
-                            Behavior on x { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                        WorkspaceBubble {
+                            anchors.fill: parent
+                            index: desktop.wm.tag ?? 0
+                            tagWidth: bar.narrow ? 28 : 36
+                            spacing: tags.spacing
+                            baseHeight: 30
+                            tint: Theme.blue
                         }
                         Row {
                             id: tags
@@ -341,7 +420,8 @@ ShellRoot {
                     }
                     Chip {
                         id: systemChip
-                        icon: "󰓅"
+                        iconSource: Qt.resolvedUrl("icons/cpu.svg")
+                        iconLevel: (desktop.stats.cpu ?? 0) / 100
                         tint: Theme.purple
                         selected: root.page === "system"
                         onClicked: root.toggle("system", systemChip)
@@ -449,6 +529,272 @@ ShellRoot {
                     default: return null
                     }
                 }
+            }
+        }
+    }
+
+    PanelWindow {
+        id: brightnessOsd
+        anchors { left: true; top: true; bottom: true }
+        implicitWidth: 136
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        visible: true
+        onWindowConnected: {
+            const win = contentItem.Window.window
+            win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus
+            win.title = "Brightness OSD"
+        }
+        readonly property bool active: root.brightnessOsdReveal > 0.001 || root.brightnessOsdHovered || root.brightnessOsdDragging || root.brightnessOsdShown
+        readonly property real reveal: root.brightnessOsdReveal
+        readonly property real panelW: 6 + 58 * reveal
+        readonly property real panelH: 6 + 334 * reveal
+        readonly property real panelX: 0
+        readonly property real panelY: Math.round((height - panelH) / 2)
+        readonly property real lip: Math.min(16, panelW / 2, panelH / 2)
+        readonly property real corner: Math.max(0, Math.min(22, panelW / 2, (panelH - 2 * lip) / 2))
+        readonly property real yTop: panelY + lip
+        readonly property real yBottom: panelY + panelH - lip
+        mask: Region {
+            x: 0
+            y: brightnessOsd.active ? brightnessOsd.panelY - 2 : Math.round((brightnessOsd.height - 180) / 2)
+            width: brightnessOsd.active ? brightnessOsd.panelW + 2 : 18
+            height: brightnessOsd.active ? brightnessOsd.panelH + 4 : 180
+            radius: brightnessOsd.active ? Math.round(brightnessOsd.corner) : 0
+        }
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            opacity: Math.min(1, root.brightnessOsdReveal * 4)
+            ShapePath {
+                fillColor: Theme.base
+                strokeColor: Theme.blue
+                strokeWidth: 1.5
+                startX: brightnessOsd.lip
+                startY: brightnessOsd.yTop
+                PathLine {
+                    x: brightnessOsd.panelW - brightnessOsd.corner
+                    y: brightnessOsd.yTop
+                }
+                PathQuad {
+                    controlX: brightnessOsd.panelW; controlY: brightnessOsd.yTop
+                    x: brightnessOsd.panelW; y: brightnessOsd.yTop + brightnessOsd.corner
+                }
+                PathLine {
+                    x: brightnessOsd.panelW
+                    y: brightnessOsd.yBottom - brightnessOsd.corner
+                }
+                PathQuad {
+                    controlX: brightnessOsd.panelW; controlY: brightnessOsd.yBottom
+                    x: brightnessOsd.panelW - brightnessOsd.corner; y: brightnessOsd.yBottom
+                }
+                PathLine { x: brightnessOsd.lip; y: brightnessOsd.yBottom }
+                PathQuad {
+                    controlX: 0; controlY: brightnessOsd.yBottom
+                    x: -1; y: brightnessOsd.yBottom + brightnessOsd.lip
+                }
+                PathLine { x: -1; y: brightnessOsd.panelY }
+                PathQuad {
+                    controlX: 0; controlY: brightnessOsd.yTop
+                    x: brightnessOsd.lip; y: brightnessOsd.yTop
+                }
+            }
+        }
+        Item {
+            x: brightnessOsd.panelX
+            y: brightnessOsd.panelY
+            width: brightnessOsd.panelW
+            height: brightnessOsd.panelH
+            opacity: Math.max(0, (root.brightnessOsdReveal - 0.92) / 0.08)
+            Column {
+                anchors.centerIn: parent
+                spacing: 8
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 26
+                    text: "󰃠"
+                    horizontalAlignment: Text.AlignHCenter
+                    font.family: Theme.icons
+                    font.pixelSize: 22
+                    color: Theme.gold
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 8
+                    height: 190
+                    radius: 4
+                    color: Theme.hover
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: parent.height * Math.min(1, Math.max(0, desktop.brightness / 100))
+                        radius: parent.radius
+                        color: Theme.gold
+                        Behavior on height { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                    }
+                }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton
+            cursorShape: Qt.SizeVerCursor
+            onEntered: root.brightnessOsdHovered = true
+            onExited: {
+                root.brightnessOsdHovered = false
+                if (!root.brightnessOsdDragging) root.brightnessOsdShown = false
+            }
+            onPressed: mouse => {
+                if (mouse.button !== Qt.LeftButton) return
+                root.brightnessDragStartY = mouse.y
+                root.brightnessDragStartValue = desktop.brightness
+                root.brightnessOsdDragging = true
+                root.brightnessOsdShown = true
+                brightnessOsdHideTimer.stop()
+            }
+            onPositionChanged: mouse => {
+                if (!pressed || !root.brightnessOsdDragging) return
+                const delta = (root.brightnessDragStartY - mouse.y) / 140 * 100
+                desktop.setBrightness(Math.round(root.brightnessDragStartValue + delta))
+            }
+            onReleased: mouse => {
+                if (mouse.button !== Qt.LeftButton) return
+                root.brightnessOsdDragging = false
+                brightnessOsdHideTimer.restart()
+            }
+            onCanceled: {
+                root.brightnessOsdDragging = false
+                brightnessOsdHideTimer.restart()
+            }
+        }
+    }
+
+    PanelWindow {
+        id: osd
+        anchors { right: true; top: true; bottom: true }
+        implicitWidth: 136
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        visible: true
+        onWindowConnected: {
+            const win = contentItem.Window.window
+            win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus
+            win.title = "Volume OSD"
+        }
+        readonly property bool active: root.volumeOsdReveal > 0.001 || root.volumeOsdHovered || root.volumeOsdDragging || root.volumeOsdShown
+        readonly property real reveal: root.volumeOsdReveal
+        readonly property real panelW: 6 + 58 * reveal
+        readonly property real panelH: 6 + 334 * reveal
+        readonly property real panelX: width - panelW
+        readonly property real panelY: Math.round((height - panelH) / 2)
+        readonly property real lip: Math.min(16, panelW / 2, panelH / 2)
+        readonly property real corner: Math.max(0, Math.min(22, panelW / 2, (panelH - 2 * lip) / 2))
+        mask: Region {
+            x: osd.active ? Math.max(0, osd.panelX - 2) : osd.width - 18
+            y: osd.active ? osd.panelY - 2 : Math.round((osd.height - 180) / 2)
+            width: osd.active ? osd.panelW + 4 : 18
+            height: osd.active ? osd.panelH + 4 : 180
+            radius: osd.active ? Math.round(osd.corner) : 0
+        }
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            opacity: Math.min(1, root.volumeOsdReveal * 4)
+            ShapePath {
+                fillColor: Theme.base
+                strokeColor: Theme.blue
+                strokeWidth: 1.5
+                startX: osd.panelX + osd.corner
+                startY: osd.panelY + osd.lip
+                PathLine { x: osd.width - osd.lip; y: osd.panelY + osd.lip }
+                PathQuad {
+                    controlX: osd.width; controlY: osd.panelY + osd.lip
+                    x: osd.width + 1; y: osd.panelY
+                }
+                PathLine { x: osd.width + 1; y: osd.panelY + osd.panelH }
+                PathQuad {
+                    controlX: osd.width; controlY: osd.panelY + osd.panelH - osd.lip
+                    x: osd.width - osd.lip; y: osd.panelY + osd.panelH - osd.lip
+                }
+                PathLine { x: osd.panelX + osd.corner; y: osd.panelY + osd.panelH - osd.lip }
+                PathQuad {
+                    controlX: osd.panelX; controlY: osd.panelY + osd.panelH - osd.lip
+                    x: osd.panelX; y: osd.panelY + osd.panelH - osd.lip - osd.corner
+                }
+                PathLine { x: osd.panelX; y: osd.panelY + osd.lip + osd.corner }
+                PathQuad {
+                    controlX: osd.panelX; controlY: osd.panelY + osd.lip
+                    x: osd.panelX + osd.corner; y: osd.panelY + osd.lip
+                }
+            }
+        }
+        Item {
+            x: osd.panelX
+            y: osd.panelY
+            width: osd.panelW
+            height: osd.panelH
+            opacity: Math.max(0, (root.volumeOsdReveal - 0.92) / 0.08)
+            Column {
+                anchors.centerIn: parent
+                spacing: 8
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 26
+                    text: desktop.muted ? "󰝟" : desktop.volumeIcon
+                    horizontalAlignment: Text.AlignHCenter
+                    font.family: Theme.icons
+                    font.pixelSize: 22
+                    color: desktop.muted ? Theme.red : Theme.purple
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 8
+                    height: 190
+                    radius: 4
+                    color: Theme.hover
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: parent.height * Math.min(1, Math.max(0, desktop.volume / 100))
+                        radius: parent.radius
+                        color: desktop.muted ? Theme.red : Theme.purple
+                        Behavior on height { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                    }
+                }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton
+            cursorShape: Qt.SizeVerCursor
+            onEntered: root.volumeOsdHovered = true
+            onExited: {
+                root.volumeOsdHovered = false
+                if (!root.volumeOsdDragging) root.volumeOsdShown = false
+            }
+            onPressed: mouse => {
+                if (mouse.button !== Qt.LeftButton) return
+                root.volumeDragStartY = mouse.y
+                root.volumeDragStartValue = desktop.volume
+                root.volumeOsdDragging = true
+                root.volumeOsdShown = true
+                volumeOsdHideTimer.stop()
+            }
+            onPositionChanged: mouse => {
+                if (!pressed || !root.volumeOsdDragging) return
+                const delta = (root.volumeDragStartY - mouse.y) / 140 * 100
+                desktop.setVolume(Math.round(root.volumeDragStartValue + delta))
+            }
+            onReleased: mouse => {
+                if (mouse.button !== Qt.LeftButton) return
+                root.volumeOsdDragging = false
+                volumeOsdHideTimer.restart()
+            }
+            onCanceled: {
+                root.volumeOsdDragging = false
+                volumeOsdHideTimer.restart()
             }
         }
     }

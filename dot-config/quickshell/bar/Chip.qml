@@ -3,6 +3,8 @@ import QtQuick
 Rectangle {
     id: chip
     property string icon: ""
+    property url iconSource: ""
+    property real iconLevel: 0
     property string label: ""
     property color tint: Theme.blue
     property color background: "transparent"
@@ -26,13 +28,23 @@ Rectangle {
         id: content
         anchors.centerIn: parent
         spacing: 7
+        AnimatedIcon {
+            visible: chip.iconSource.toString() !== ""
+            source: chip.iconSource
+            level: chip.iconLevel
+            color: chip.selected ? Theme.base : chip.tint
+            size: chip.iconSize
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Label {
             visible: chip.icon !== ""
             text: chip.icon
+            width: chip.iconSize
+            height: chip.height
+            horizontalAlignment: Text.AlignHCenter
             font.family: Theme.icons
             font.pixelSize: chip.iconSize
             color: chip.selected ? Theme.base : chip.tint
-            height: chip.height
         }
         Label {
             visible: chip.label !== ""

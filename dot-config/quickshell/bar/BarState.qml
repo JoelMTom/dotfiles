@@ -19,8 +19,16 @@ Scope {
     readonly property var players: Mpris.players.values
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
-    readonly property int volume: Math.round((audio?.volume ?? 0) * 100)
-    readonly property string volumeIcon: !audio || audio.muted || volume === 0 ? "󰝟" : volume < 50 ? "󰖀" : "󰕾"
+    readonly property int volume: Math.min(100, Math.max(0, Math.round((audio?.volume ?? 0) * 100)))
+    readonly property bool muted: audio?.muted ?? false
+    Connections {
+        target: state.audio
+        function onVolumeChanged() {
+            if (state.audio && state.audio.volume > 1)
+                state.audio.volume = 1
+        }
+    }
+    readonly property string volumeIcon: !audio || muted || volume === 0 ? "󰝟" : volume < 50 ? "󰖀" : "󰕾"
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var network: wifi?.networks.values.find(n => n.connected) ?? null

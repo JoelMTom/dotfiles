@@ -35,7 +35,7 @@ ShellRoot {
         readonly property int lip: 16
         readonly property color blue: Theme.blue
         readonly property color red: Theme.red
-        readonly property string icons: "JetBrainsMono Nerd Font"
+        readonly property string icons: Theme.icons
         Behavior on reveal {
             NumberAnimation {
                 duration: panel.expanded ? 320 : 240

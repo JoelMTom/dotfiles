@@ -41,6 +41,17 @@ def cpu_ticks():
     return sum(ticks), ticks[3] + ticks[4]
 
 
+def read_brightness():
+    backlight = next(Path("/sys/class/backlight").glob("*"), None)
+    if not backlight:
+        return None
+    try:
+        return round(100 * int((backlight / "brightness").read_text())
+                     / int((backlight / "max_brightness").read_text()))
+    except (OSError, ValueError, ZeroDivisionError):
+        return None
+
+
 def metrics(previous):
     total, idle = cpu_ticks()
     elapsed = total - previous[0]
@@ -51,11 +62,7 @@ def metrics(previous):
         if key in ("MemTotal", "MemAvailable"):
             memory[key] = int(value.split()[0]) / 1024**2
     disk = shutil.disk_usage(Path.home())
-    backlight = next(Path("/sys/class/backlight").glob("*"), None)
-    brightness = None
-    if backlight:
-        brightness = round(100 * int((backlight / "brightness").read_text())
-                           / int((backlight / "max_brightness").read_text()))
+    brightness = read_brightness()
     return (total, idle), dict(
         cpu=cpu, memory=memory["MemTotal"] - memory["MemAvailable"],
         total=memory["MemTotal"], disk=disk.used / disk.total,
@@ -145,8 +152,8 @@ def main():
             # Several commands can arrive in one write (e.g. close and switch
             # tags). Don't leave a second line hidden in a buffered readline.
             if b"\n" not in commands and not connection.pending_events():
-                ready, _, _ = select.select([connection, sys.stdin], [], [],
-                                            max(0, deadline - time.monotonic()))
+                timeout = max(0, deadline - time.monotonic())
+                ready, _, _ = select.select([connection, sys.stdin], [], [], min(timeout, 0.15))
                 if sys.stdin in ready:
                     chunk = os.read(sys.stdin.fileno(), 4096)
                     if not chunk:
@@ -176,6 +183,12 @@ def main():
                 if event.type == X.ConfigureNotify or (
                         event.type == X.PropertyNotify and event.atom in (current, clients, active)):
                     dirty = True
+
+            brightness = read_brightness()
+            if ("stats" in state and brightness is not None
+                    and state["stats"].get("brightness") != brightness):
+                state["stats"]["brightness"] = brightness
+                print(json.dumps({"stats": state["stats"]}), flush=True)
 
             sample = time.monotonic() >= deadline
             if sample:

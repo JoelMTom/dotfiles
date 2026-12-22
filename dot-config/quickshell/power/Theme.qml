@@ -6,7 +6,7 @@ import Quickshell.Io
 Singleton {
     id: theme
     readonly property string font: "JetBrainsMono Nerd Font"
-    readonly property string icons: "JetBrainsMono Nerd Font"
+    readonly property string icons: "JetBrainsMono Nerd Font Propo"
     readonly property string configHome: {
         const xdg = Quickshell.env("XDG_CONFIG_HOME")
         return xdg && String(xdg).length > 0
