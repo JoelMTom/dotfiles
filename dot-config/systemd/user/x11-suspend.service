@@ -1,0 +1,6 @@
+[Unit]
+Description=Suspend after five idle minutes or a docked lid close
+ConditionEnvironment=DISPLAY
+
+[Service]
+ExecStart=/usr/bin/python %h/.config/power/x11-suspend.py

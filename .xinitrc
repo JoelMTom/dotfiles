@@ -48,4 +48,6 @@ if [ -d $xinitdir/xinitrc.d ] ; then
  unset f
 fi
 
+# xinitrc.d imports DISPLAY and XAUTHORITY into the user manager.
+systemctl --user restart x11-suspend.service
 exec $dwm
