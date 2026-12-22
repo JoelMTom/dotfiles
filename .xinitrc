@@ -52,6 +52,14 @@ if [ -d $xinitdir/xinitrc.d ] ; then
  unset f
 fi
 
+# Make Qt apps use the same theme palette as the rest of the desktop.
+if [ -f /usr/lib/qt6/plugins/platformthemes/libqt6ct.so ]; then
+    export QT_QPA_PLATFORMTHEME=qt6ct
+else
+    export QT_QPA_PLATFORMTHEME=gtk3
+fi
+systemctl --user import-environment QT_QPA_PLATFORMTHEME
+
 # xinitrc.d imports DISPLAY and XAUTHORITY into the user manager.
 systemctl --user restart x11-lock.service x11-suspend.service quickshell-power.service picom.service
 systemctl --user restart xdg-desktop-portal.service xdg-desktop-portal-gtk.service 2>/dev/null

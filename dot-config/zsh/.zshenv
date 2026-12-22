@@ -11,6 +11,12 @@ export MANWIDTH='999'
 
 export PATH="$HOME/.local/bin:$PATH"
 
+if [ -f /usr/lib/qt6/plugins/platformthemes/libqt6ct.so ]; then
+  export QT_QPA_PLATFORMTHEME=qt6ct
+else
+  export QT_QPA_PLATFORMTHEME=gtk3
+fi
+
 _theme_dir="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
 if [ -f "$_theme_dir/starship.toml" ]; then
   export STARSHIP_CONFIG="$_theme_dir/starship.toml"
