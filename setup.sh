@@ -29,6 +29,8 @@ basic_packages="neovim ghostty exa bat firefox zoxide thefuck fzf impala plymout
 install_packages_using_yay "${basic_packages}" "--needed"
 install_packages_using_pacman "libxss python-dbus python-gobject quickshell xss-lock xsecurelock polkit-gnome" "--needed"
 install_packages_using_pacman "python-xlib pacman-contrib fakeroot networkmanager upower pipewire wireplumber" "--needed"
+install_packages_using_pacman "rtkit wireless-regdb dosfstools" "--needed"
+install_packages_using_pacman "nvidia-open nvidia-utils lib32-nvidia-utils nvidia-prime" "--needed"
 config_nvim
 config_backlight
 config_batify
