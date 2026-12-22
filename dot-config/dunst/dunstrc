@@ -1,0 +1,39 @@
+[global]
+    width = 400
+    offset = (5, 5)
+
+    progress_bar_min_width = 380
+    progress_bar_max_width = 380
+    progress_bar_corner_radius = 2
+
+    padding = 10
+    horizontal_padding = 10
+    frame_width = 1
+    gap_size = 3
+    font = "Monospace 14"
+
+    enable_recursive_icon_lookup = true
+    corner_radius = 2
+
+    background = "#1a1b26"
+    foreground = "#c0caf5"
+
+[urgency_low]
+    background = "#16161e"
+    highlight = "#7dcfff"
+    frame_color = "#7dcfff"
+    default_icon = "dialog-information"
+    format = "<b><span foreground='#7dcfff'>%s</span></b>\n%b"
+
+[urgency_normal]
+    highlight = "#7aa2f7"
+    frame_color = "#7aa2f7"
+    default_icon = "dialog-warning"
+    format = "<b><span foreground='#7aa2f7'>%s</span></b>\n%b"
+
+[urgency_critical]
+    background = "#292e42"
+    highlight = "#f7768e"
+    frame_color = "#f7768e"
+    default_icon = "dialog-error"
+    format = "<b><span foreground='#f7768e'>%s</span></b>\n%b"

@@ -15,10 +15,18 @@ clone_dwm() {
   cd "${config_dir}"
 }
 
+configure_chadwm_theme() {
+  local root="$dot_config_dir/chadwm"
+  # The build recreates config.h after `make clean`. The bar loads its own palette.
+  sed -i -E 's|^#include "themes/[^"]+\.h"|#include "themes/tokyonight.h"|' "$root/chadwm/config.def.h" &&
+    sed -i -E 's|^(\. .*/bar_themes/)[^ ]+|\1tokyonight|' "$root/scripts/bar.sh"
+}
+
 install_dwm() {
   source_dir="$dot_config_dir/chadwm/chadwm"
   if [[ -d "$source_dir" ]]; then
     _writeLog 0 "Installing chadwm"
+    configure_chadwm_theme || exit 1
     cd "$source_dir"
     sudo make clean install
   else

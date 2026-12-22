@@ -4,7 +4,8 @@ dot-config/nvim
 dot-config/chadwm
 dot-config/tmux/plugins
 dot-config/zsh/plugins/
-dot-config/dunst
+dot-config/dunst/dunstrc.d/themes/
 log
 bookmarks
 quickmarks
+AGENTS.md

@@ -26,6 +26,7 @@ fi
 export EDITOR=nvim
 export MANPAGER='nvim +Man!'
 export MANWIDTH='999'
+export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/tokyonight"
 
 eval "$(zoxide init bash)"
 eval "$(thefuck --alias)"
