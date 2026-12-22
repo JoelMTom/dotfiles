@@ -23,11 +23,54 @@ configure_chadwm_theme() {
     sed -i 's@^bash .*/scripts/bar\.sh &@systemctl --user restart quickshell-bar.service || &@' "$root/scripts/run.sh"
 }
 
+configure_chadwm_workspaces() {
+  local src="$dot_config_dir/chadwm/chadwm"
+  # Replace the fork's Firefox rule for tag 9. Keep its other application rules.
+  sed -i -E '
+    s/^static char \*tags\[\] = .*/static char *tags[] = {"", "󰈹", "", "󰉋", ""};/
+    s/^ *\{ "Firefox",.*1 << 8,.*/    #include "workspace-rules.h"/
+  ' "$src/config.def.h" || return 1
+  grep -q '#include "workspace-rules.h"' "$src/config.def.h" || return 1
+
+  # chadwm uses case-sensitive substring matches and zero-based tag masks.
+  cat > "$src/workspace-rules.h" <<'EOF'
+    /* class              instance     title  tags     centered floating monitor */
+    { "ghostty",          NULL,        NULL,  1 << 0,  0,       0,       -1 },
+    { "Brave-origin",     NULL,        NULL,  1 << 1,  0,       0,       -1 },
+    { "firefox",          NULL,        NULL,  1 << 1,  0,       0,       -1 },
+    { "Firefox",          NULL,        NULL,  1 << 1,  0,       0,       -1 },
+    { "qutebrowser",      NULL,        NULL,  1 << 1,  0,       0,       -1 },
+    { "zen",              "Navigator", NULL,  1 << 1,  0,       0,       -1 },
+    { "Zen",              "Navigator", NULL,  1 << 1,  0,       0,       -1 },
+EOF
+}
+
+configure_chadwm_layout() {
+  local config="$dot_config_dir/chadwm/chadwm/config.def.h"
+  # Monocle fills the space below the bar. Move the former 10px top gap
+  # inside the bar, and suppress the extra tab strip that flips it to the bottom.
+  sed -i -E '
+    s/^(static const unsigned int gappo[hv] +)= [0-9]+;/\1= 0;/
+    s/^(static const int vertpadbar +)= [0-9]+;/\1= 21;/
+    s/^(static const int showtab +)= showtab_auto;/\1= showtab_never;/
+
+    # Swap only the first two layouts and keep Super+T and Super+Shift+F.
+    /^ *\{ "\[\]=", +tile \},/ {
+      N
+      s/^.*\n *\{ "\[M\]", +monocle \},$/    { "[M]",      monocle },    \/* first entry is default *\/\n    { "[]=",      tile },/
+    }
+    /XK_t, +setlayout,/s/layouts\[0\]/layouts[1]/
+    /XK_f, +setlayout,/s/layouts\[1\]/layouts[0]/
+  ' "$config"
+}
+
 install_dwm() {
   source_dir="$dot_config_dir/chadwm/chadwm"
   if [[ -d "$source_dir" ]]; then
     _writeLog 0 "Installing chadwm"
     configure_chadwm_theme || exit 1
+    configure_chadwm_workspaces || exit 1
+    configure_chadwm_layout || exit 1
     cd "$source_dir"
     sudo make clean install
   else
