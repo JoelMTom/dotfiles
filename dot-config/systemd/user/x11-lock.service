@@ -1,0 +1,22 @@
+[Unit]
+Description=Lock the X11 session before sleep and on loginctl lock requests
+ConditionEnvironment=DISPLAY
+Before=x11-suspend.service quickshell-power.service
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+Environment="XSECURELOCK_FONT=JetBrains Mono:size=17"
+Environment="XSECURELOCK_BACKGROUND_COLOR=#1a1b26"
+Environment="XSECURELOCK_AUTH_BACKGROUND_COLOR=#1a1b26"
+Environment="XSECURELOCK_AUTH_FOREGROUND_COLOR=#c0caf5"
+Environment="XSECURELOCK_AUTH_WARNING_COLOR=#f7768e"
+Environment=XSECURELOCK_SHOW_DATETIME=1
+Environment="XSECURELOCK_DATETIME_FORMAT=%%a, %%d %%b   %%H:%%M"
+Environment=XSECURELOCK_SHOW_USERNAME=1
+Environment=XSECURELOCK_SHOW_HOSTNAME=0
+Environment=XSECURELOCK_AUTH_TIMEOUT=60
+# Show the prompt immediately for manual locks. For sleep, hold logind's delay
+# until XSecureLock has grabbed input, then let x11-suspend show it on resume.
+ExecStart=/usr/bin/env xss-lock --session=auto --ignore-xss --transfer-sleep-lock -- xsecurelock -- sh -c 'if [ -z "$$XSS_SLEEP_LOCK_FD" ]; then kill -USR2 "$$PPID"; fi'
+Restart=on-failure
+RestartSec=3

@@ -26,7 +26,7 @@ install_packages_using_yay "${required_fonts}" "--needed"
 install_config_dwm "JoelMTom/chadwm.git" "chadwm"
 basic_packages="neovim ghostty exa bat firefox zoxide thefuck fzf impala plymouth zen-browser-bin cmake yazi light clang llvm nodejs npm unzip dunst batify tmux man bluetui bluez bluez-utils gdb tree-sitter-cli qutebrowser ripgrep sesh xclip maim zsh starship fd"
 install_packages_using_yay "${basic_packages}" "--needed"
-install_packages_using_pacman "libxss python-dbus python-gobject" "--needed"
+install_packages_using_pacman "libxss python-dbus python-gobject quickshell xss-lock xsecurelock" "--needed"
 config_nvim
 config_backlight
 config_tmux

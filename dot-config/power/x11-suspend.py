@@ -1,6 +1,8 @@
 """Use X11 input activity for idle time, and logind for lid events and sleep."""
 
 import ctypes as C
+import os
+import subprocess
 
 import dbus
 from dbus.mainloop.glib import DBusGMainLoop
@@ -68,12 +70,20 @@ def main():
         timer = GLib.timeout_add(remaining, check_idle)
         return GLib.SOURCE_REMOVE
 
+    def show_unlock_prompt():
+        # XSecureLock's prompt can time out while the laptop sleeps. USR2
+        # brings it back without sending any keystrokes to the desktop.
+        subprocess.run(["pkill", "-USR2", "-u", str(os.getuid()), "-x", "xsecurelock"])
+        return GLib.SOURCE_REMOVE
+
     def sleep_changed(sleeping):
         # A wake-up need not generate keyboard or mouse input.
         nonlocal timer
         if timer is not None:
             GLib.source_remove(timer)
         timer = None if sleeping else GLib.timeout_add(IDLE_MS, check_idle)
+        if not sleeping:
+            GLib.timeout_add(1000, show_unlock_prompt)
 
     def lid_changed(interface, changed, invalidated):
         # logind already suspends on an undocked lid close, including on AC.
@@ -83,7 +93,7 @@ def main():
 
     manager.connect_to_signal("PrepareForSleep", sleep_changed)
     props.connect_to_signal("PropertiesChanged", lid_changed)
-    sleep_changed(False)
+    timer = GLib.timeout_add(IDLE_MS, check_idle)
     GLib.MainLoop().run()
 
 

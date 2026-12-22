@@ -1,0 +1,10 @@
+[Unit]
+Description=QuickShell corner power menu
+ConditionEnvironment=DISPLAY
+Wants=x11-lock.service
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/env quickshell --no-duplicate --config power
+Restart=on-failure
+RestartSec=3
