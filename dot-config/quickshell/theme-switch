@@ -91,7 +91,7 @@ def fill(text):
 gtk_settings = """[Settings]
 gtk-theme-name=Adwaita
 gtk-icon-theme-name=Adwaita
-gtk-font-name=JetBrainsMono Nerd Font 10
+gtk-font-name=JetBrainsMono Nerd Font 12
 gtk-cursor-theme-name=Adwaita
 gtk-application-prefer-dark-theme=1
 """
@@ -274,6 +274,9 @@ scheme.write_text(
     "icon_theme=Adwaita\n"
     "standard_dialogs=default\n"
     "style=Fusion\n"
+    "\n[Fonts]\n"
+    'fixed="JetBrainsMono Nerd Font,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"\n'
+    'general="JetBrainsMono Nerd Font,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"\n'
 )
 PY
 
@@ -281,6 +284,8 @@ if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface icon-theme 'Adwaita' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 12' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 12' >/dev/null 2>&1 || true
 fi
 
 # Yazi
