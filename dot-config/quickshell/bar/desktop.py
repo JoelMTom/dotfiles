@@ -52,10 +52,28 @@ def read_brightness():
         return None
 
 
+def net_bytes():
+    rx = tx = 0
+    try:
+        for line in Path("/proc/net/dev").read_text().splitlines()[2:]:
+            name, data = line.split(":", 1)
+            if name.strip() == "lo":
+                continue
+            fields = data.split()
+            rx += int(fields[0])
+            tx += int(fields[8])
+    except (OSError, ValueError, IndexError):
+        pass
+    return rx, tx
+
+
 def metrics(previous):
     total, idle = cpu_ticks()
+    rx, tx = net_bytes()
+    now = time.monotonic()
     elapsed = total - previous[0]
     cpu = round(100 * (1 - (idle - previous[1]) / elapsed)) if elapsed else 0
+    net_elapsed = max(0.1, now - previous[4])
     memory = {}
     for line in Path("/proc/meminfo").read_text().splitlines():
         key, value = line.split(":")
@@ -63,10 +81,12 @@ def metrics(previous):
             memory[key] = int(value.split()[0]) / 1024**2
     disk = shutil.disk_usage(Path.home())
     brightness = read_brightness()
-    return (total, idle), dict(
+    return (total, idle, rx, tx, now), dict(
         cpu=cpu, memory=memory["MemTotal"] - memory["MemAvailable"],
         total=memory["MemTotal"], disk=disk.used / disk.total,
         free=disk.free / 1024**3, brightness=brightness,
+        net_rx=round((rx - previous[2]) / net_elapsed / 1024),
+        net_tx=round((tx - previous[3]) / net_elapsed / 1024),
         uptime=int(float(Path("/proc/uptime").read_text().split()[0]) / 60),
     )
 
@@ -130,7 +150,7 @@ def main():
 
     bus = dbus.SessionBus()
     root.change_attributes(event_mask=X.PropertyChangeMask)
-    previous = cpu_ticks()
+    previous = (*cpu_ticks(), *net_bytes(), time.monotonic())
     state = {"wm": {"hidden": True}}
     bar = None
     show_history = False

@@ -47,6 +47,13 @@ ShellRoot {
             pageReveal = 1
         }
     }
+    function formatRate(kbps) {
+        const value = Math.max(0, Number(kbps) || 0)
+        if (value >= 1024) return (value / 1024).toFixed(1) + "M"
+        if (value >= 100) return Math.round(value) + "K"
+        if (value >= 10) return value.toFixed(0) + "K"
+        return value.toFixed(1) + "K"
+    }
     function anchorAt(item) {
         const p = item.mapToItem(surface, 0, 0)
         anchorX = p.x + item.width / 2
@@ -258,7 +265,7 @@ ShellRoot {
                 preferredRendererType: Shape.CurveRenderer
                 transform: Scale { origin.y: bar.height / 2; yScale: bar.atBottom ? -1 : 1 }
                 ShapePath {
-                    fillColor: Theme.base
+                    fillColor: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.86)
                     strokeWidth: 0
                     startX: -1
                     startY: -1
@@ -426,6 +433,15 @@ ShellRoot {
                         tint: Theme.purple
                         selected: root.page === "system"
                         onClicked: root.toggle("system", systemChip)
+                    }
+                    Chip {
+                        id: netSpeedChip
+                        visible: !bar.narrow
+                        label: bar.compact ? "" : "↓" + root.formatRate(desktop.stats.net_rx ?? 0)
+                            + "  ↑" + root.formatRate(desktop.stats.net_tx ?? 0)
+                        tint: Theme.cyan
+                        selected: root.page === "system"
+                        onClicked: root.toggle("system", netSpeedChip)
                     }
                     Chip {
                         id: noticesChip

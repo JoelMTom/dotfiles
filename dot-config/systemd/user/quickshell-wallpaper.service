@@ -1,0 +1,9 @@
+[Unit]
+Description=QuickShell live wallpaper dashboard
+ConditionEnvironment=DISPLAY
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/env quickshell --no-duplicate --config wallpaper
+Restart=on-failure
+RestartSec=3
