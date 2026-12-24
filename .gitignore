@@ -7,6 +7,7 @@ dot-config/zsh/plugins/
 dot-config/dunst/dunstrc.d/themes/
 dot-config/dunst/dunstrc.d/active.conf
 dot-config/rofi/themes/active.rasi
+dot-config/ly/config.ini
 log
 bookmarks
 quickmarks

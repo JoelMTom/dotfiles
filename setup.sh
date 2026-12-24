@@ -19,6 +19,7 @@ source "./includes/config_nvim"
 source "./includes/config_tmux"
 source "./includes/config_backlight"
 source "./includes/config_batify"
+source "./includes/config_ly"
 # source "./includes/config_zsh"
 
 initialize
@@ -29,7 +30,7 @@ basic_packages="neovim ghostty exa bat firefox zoxide thefuck fzf impala plymout
 install_packages_using_yay "${basic_packages}" "--needed"
 install_packages_using_pacman "libxss python-dbus python-gobject quickshell xss-lock xsecurelock polkit-gnome" "--needed"
 install_packages_using_pacman "python-xlib pacman-contrib fakeroot networkmanager upower pipewire wireplumber wget qt6ct" "--needed"
-install_packages_using_pacman "rtkit wireless-regdb dosfstools" "--needed"
+install_packages_using_pacman "rtkit wireless-regdb dosfstools ly" "--needed"
 install_packages_using_pacman "nvidia-open nvidia-utils lib32-nvidia-utils nvidia-prime" "--needed"
 config_nvim
 config_backlight
@@ -39,3 +40,4 @@ config_tmux
 install_stow
 stow -d "${stow_dir}" -t "${target_dir}" --dotfiles --ignore='\.*\.sh|includes|\.git\.*|log|^AGENTS\.md$' -R .
 bash "${stow_dir}/dot-config/quickshell/theme-switch" || true
+config_ly

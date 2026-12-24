@@ -59,6 +59,10 @@ cp "$CONFIG_SRC/rofi/themes/$THEME.rasi" "$CONFIG_HOME/rofi/themes/active.rasi"
 # Fzf
 cp "$CONFIG_SRC/fzf/$THEME" "$RUNTIME/fzf"
 
+# Ly login manager
+mkdir -p "$CONFIG_HOME/ly"
+cp "$CONFIG_SRC/ly/themes/$THEME.ini" "$CONFIG_HOME/ly/config.ini"
+
 # GTK and Qt application colors
 python3 - "$THEME" "$CONFIG_HOME" <<'PY'
 import sys

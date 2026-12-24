@@ -1,0 +1,9 @@
+#!/bin/bash
+
+config_ly() {
+  # Ly runs as root from /etc/ly, so point its config at the theme-switch
+  # generated config in the user's stowed ~/.config/ly directory.
+  sudo ln -sfn "${target_dir}/.config/ly/config.ini" /etc/ly/config.ini
+  sudo systemctl disable getty@tty2.service >/dev/null 2>&1 || true
+  sudo systemctl enable ly@tty2.service
+}
