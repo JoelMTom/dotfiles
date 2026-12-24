@@ -4,6 +4,7 @@ ConditionEnvironment=DISPLAY
 
 [Service]
 Environment=PATH=/usr/bin:%h/.local/bin
+ExecStartPre=/usr/bin/python3 %h/.config/quickshell/settings/picom-settings.py
 ExecStart=/usr/bin/picom
 Restart=on-failure
 RestartSec=2

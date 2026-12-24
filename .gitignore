@@ -8,6 +8,8 @@ dot-config/dunst/dunstrc.d/themes/
 dot-config/dunst/dunstrc.d/active.conf
 dot-config/rofi/themes/active.rasi
 dot-config/ly/config.ini
+dot-config/picom/picom-globals.conf
+dot-config/picom/picom-rules.conf
 log
 bookmarks
 quickmarks

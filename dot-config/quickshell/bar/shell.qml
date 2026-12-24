@@ -574,9 +574,9 @@ ShellRoot {
         readonly property real yBottom: panelY + panelH - lip
         mask: Region {
             x: 0
-            y: brightnessOsd.active ? brightnessOsd.panelY - 2 : Math.round((brightnessOsd.height - 180) / 2)
-            width: brightnessOsd.active ? brightnessOsd.panelW + 2 : 18
-            height: brightnessOsd.active ? brightnessOsd.panelH + 4 : 180
+            y: brightnessOsd.active ? brightnessOsd.panelY - 2 : Math.round((brightnessOsd.height - 260) / 2)
+            width: brightnessOsd.active ? brightnessOsd.panelW + 2 : 32
+            height: brightnessOsd.active ? brightnessOsd.panelH + 4 : 260
             radius: brightnessOsd.active ? Math.round(brightnessOsd.corner) : 0
         }
         Shape {
@@ -708,10 +708,10 @@ ShellRoot {
         readonly property real lip: Math.min(16, panelW / 2, panelH / 2)
         readonly property real corner: Math.max(0, Math.min(22, panelW / 2, (panelH - 2 * lip) / 2))
         mask: Region {
-            x: osd.active ? Math.max(0, osd.panelX - 2) : osd.width - 18
-            y: osd.active ? osd.panelY - 2 : Math.round((osd.height - 180) / 2)
-            width: osd.active ? osd.panelW + 4 : 18
-            height: osd.active ? osd.panelH + 4 : 180
+            x: osd.active ? Math.max(0, osd.panelX - 2) : osd.width - 32
+            y: osd.active ? osd.panelY - 2 : Math.round((osd.height - 260) / 2)
+            width: osd.active ? osd.panelW + 4 : 32
+            height: osd.active ? osd.panelH + 4 : 260
             radius: osd.active ? Math.round(osd.corner) : 0
         }
         Shape {

@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply QuickShell window opacity to X11 clients
+ConditionEnvironment=DISPLAY
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/env python3 %h/.config/quickshell/settings/window-opacity.py
+Restart=on-failure
+RestartSec=2

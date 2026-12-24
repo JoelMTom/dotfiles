@@ -22,7 +22,9 @@ FloatingWindow {
         showbar: 1,
         showtab: 0,
         tag: 0,
-        topbar: 1
+        topbar: 1,
+        opacity: 1.0,
+        blur_strength: 0
     })
 
     readonly property var layouts: [
@@ -393,6 +395,28 @@ FloatingWindow {
                         }
                     }
 
+                    SliderRow {
+                        width: parent.width
+                        label: "Window opacity"
+                        display: Math.round((win.s.opacity ?? 1.0) * 100) + "%"
+                        value: win.s.opacity ?? 1.0
+                        from: 0.30
+                        to: 1.0
+                        step: 0.01
+                        tint: Theme.blue
+                        onMoved: value => win.send("opacity " + value.toFixed(2))
+                    }
+                    SliderRow {
+                        width: parent.width
+                        label: "Blur strength"
+                        display: (win.s.blur_strength ?? 0) <= 0 ? "Off" : String(win.s.blur_strength)
+                        value: win.s.blur_strength ?? 0
+                        from: 0
+                        to: 20
+                        step: 1
+                        tint: Theme.purple
+                        onMoved: value => win.send("blurstrength " + Math.round(value))
+                    }
                 }
             }
 

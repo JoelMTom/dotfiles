@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep QuickShell overlays above application windows
+ConditionEnvironment=DISPLAY
+
+[Service]
+Environment=PATH=/usr/bin:%h/.local/bin
+ExecStart=/usr/bin/env python3 %h/.config/quickshell/settings/overlay-zorder.py
+Restart=on-failure
+RestartSec=2

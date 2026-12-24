@@ -1,11 +1,54 @@
 """Exchange live chadwm settings with QuickShell over X11 root properties."""
 
 import json
+import os
 import select
 import signal
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 from Xlib import X, display
+
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
+PICOM_STATE = CONFIG_HOME / "picom-settings.json"
+PICOM_SCRIPT = Path(__file__).resolve().parent / "picom-settings.py"
+BLUR_APPLY_DELAY = 0.35
+
+
+def read_picom_settings():
+    settings = {"opacity": 1.0, "blur_strength": 0}
+    try:
+        data = json.loads(PICOM_STATE.read_text())
+        if isinstance(data, dict):
+            if "opacity" in data:
+                settings["opacity"] = max(0.3, min(1.0, float(data["opacity"])))
+            if "blur_strength" in data:
+                settings["blur_strength"] = max(0, min(20, int(data["blur_strength"])))
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return settings
+
+
+def write_picom_settings(settings):
+    try:
+        PICOM_STATE.parent.mkdir(parents=True, exist_ok=True)
+        PICOM_STATE.write_text(json.dumps(settings, indent=2) + "\n")
+    except OSError:
+        pass
+
+
+def apply_picom_settings():
+    try:
+        subprocess.run(
+            [sys.executable, str(PICOM_SCRIPT), "--apply"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=2.0,
+        )
+    except Exception:
+        pass
 
 
 def read_property(root, atom):
@@ -31,24 +74,62 @@ def main():
 
     last = None
     buffered = b""
+    apply_deadline = None
 
     def emit_state():
         nonlocal last
-        value = read_property(root, state_atom)
-        if value:
+        raw = read_property(root, state_atom)
+        data = {}
+        if raw:
             try:
-                json.loads(value)
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    data = parsed
             except ValueError:
                 return
-            if value != last:
-                last = value
-                print(value, flush=True)
+        data.update(read_picom_settings())
+        value = json.dumps(data, separators=(",", ":"))
+        if value != last:
+            last = value
+            print(value, flush=True)
+
+    def handle_picom_command(command):
+        nonlocal apply_deadline
+        parts = command.split()
+        if not parts:
+            return False
+        name = parts[0]
+        if name not in ("opacity", "blurstrength", "blur"):
+            return False
+        settings = read_picom_settings()
+        try:
+            value = float(parts[1])
+            if name == "opacity":
+                settings["opacity"] = max(0.3, min(1.0, value))
+                # window-opacity.py watches this file and updates windows directly;
+                # opacity does not need a Picom reload.
+                write_picom_settings(settings)
+                emit_state()
+                return True
+            elif name == "blur":
+                settings["blur_strength"] = 5 if value > 0 else 0
+            else:
+                settings["blur_strength"] = max(0, min(20, int(value)))
+        except (IndexError, ValueError):
+            return True
+        write_picom_settings(settings)
+        apply_deadline = time.monotonic() + BLUR_APPLY_DELAY
+        emit_state()
+        return True
 
     emit_state()
     try:
         while True:
+            timeout = None
+            if apply_deadline is not None:
+                timeout = max(0.0, apply_deadline - time.monotonic())
             if b"\n" not in buffered and not connection.pending_events():
-                ready, _, _ = select.select([connection, sys.stdin], [], [])
+                ready, _, _ = select.select([connection, sys.stdin], [], [], timeout)
                 if sys.stdin in ready:
                     chunk = sys.stdin.buffer.read1(4096)
                     if not chunk:
@@ -57,7 +138,7 @@ def main():
             if b"\n" in buffered:
                 line, buffered = buffered.split(b"\n", 1)
                 command = line.decode("utf-8", "replace").strip()
-                if command:
+                if command and not handle_picom_command(command):
                     root.change_property(
                         command_atom, string_atom, 8, command.encode("utf-8")
                     )
@@ -69,6 +150,9 @@ def main():
                     and event.atom in (state_atom, command_atom)
                 ):
                     emit_state()
+            if apply_deadline is not None and time.monotonic() >= apply_deadline:
+                apply_deadline = None
+                apply_picom_settings()
             emit_state()
     finally:
         connection.close()
