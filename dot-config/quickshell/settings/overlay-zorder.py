@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Keep QuickShell overlay windows above normal application windows."""
 
+import os
 import signal
 import time
+from pathlib import Path
 
 from Xlib import X, display
 
@@ -14,9 +16,12 @@ def main():
     root = connection.screen().root
     client_list_atom = connection.intern_atom("_NET_CLIENT_LIST")
     signal.signal(signal.SIGTERM, lambda *_: exit(0))
+    lock_flag = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "quickshell-locked"
 
     while True:
         time.sleep(0.1)
+        if lock_flag.exists():
+            continue
         try:
             children = root.query_tree().children
             prop = root.get_full_property(client_list_atom, X.AnyPropertyType)

@@ -1,0 +1,20 @@
+#!/bin/sh
+# XSecureLock saver module: draw the cached blurred backdrop on each screen.
+image="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/lockscreen.png"
+
+feh_bin=""
+if command -v feh >/dev/null 2>&1; then
+    feh_bin="$(command -v feh)"
+fi
+
+if [ -s "$image" ] && [ -n "${XSCREENSAVER_WINDOW:-}" ] && [ -n "$feh_bin" ]; then
+    exec "$feh_bin" \
+        --window-id "$XSCREENSAVER_WINDOW" \
+        --no-fehbg \
+        --no-menus \
+        --hide-pointer \
+        --zoom fill \
+        "$image"
+fi
+
+exec sleep 86400

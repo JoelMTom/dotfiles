@@ -7,7 +7,7 @@ FloatingWindow {
     title: "chadwm settings"
     visible: true
     implicitWidth: 820
-    implicitHeight: 768
+    implicitHeight: 832
     color: "transparent"
     onClosed: Qt.quit()
 
@@ -24,7 +24,8 @@ FloatingWindow {
         tag: 0,
         topbar: 1,
         opacity: 1.0,
-        blur_strength: 0
+        blur_strength: 0,
+        edge_animation: "off"
     })
 
     readonly property var layouts: [
@@ -508,7 +509,7 @@ FloatingWindow {
                 spacing: 10
 
                 Rectangle {
-                    width: 160
+                    width: 150
                     height: parent.height
                     radius: 10
                     color: barHover.containsMouse ? Theme.hover : Theme.surface
@@ -554,7 +555,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: 160
+                    width: 176
                     height: parent.height
                     radius: 10
                     color: gapsHover.containsMouse ? Theme.hover : Theme.surface
@@ -600,7 +601,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: 232
+                    width: 226
                     height: parent.height
                     radius: 10
                     color: Theme.surface
@@ -656,7 +657,7 @@ FloatingWindow {
                 }
 
                 Rectangle {
-                    width: parent.width - 160 - 160 - 232 - 30
+                    width: parent.width - 150 - 176 - 226 - 30
                     height: parent.height
                     radius: 10
                     color: resetHover.containsMouse ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.22) : Theme.surface
@@ -668,9 +669,9 @@ FloatingWindow {
                         anchors.centerIn: parent
                         spacing: 7
                         Text {
-                            text: "󰑐"
-                            font.family: Theme.icons
-                            font.pixelSize: 17
+                            text: "↺"
+                            font.family: Theme.font
+                            font.pixelSize: 18
                             color: resetHover.containsMouse ? Theme.red : Theme.muted
                         }
                         Text {
@@ -686,6 +687,77 @@ FloatingWindow {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: win.send("reset")
+                    }
+                }
+            }
+
+
+            Item {
+                id: edgeSection
+                y: 682
+                width: parent.width
+                height: 60
+
+                Text {
+                    id: edgeTitle
+                    text: "EDGE ANIMATION"
+                    font.family: Theme.font
+                    font.pixelSize: 12
+                    font.letterSpacing: 1.4
+                    font.bold: true
+                    color: Theme.muted
+                }
+                Text {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: edgeTitle.verticalCenter
+                    text: {
+                        const value = win.s.edge_animation || "off"
+                        return value.charAt(0).toUpperCase() + value.slice(1)
+                    }
+                    font.family: Theme.font
+                    font.pixelSize: 13
+                    color: Theme.cyan
+                }
+                Row {
+                    id: edgeRow
+                    anchors.top: edgeTitle.bottom
+                    anchors.topMargin: 8
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            { id: "off", label: "Off" },
+                            { id: "pulse", label: "Pulse" },
+                            { id: "comet", label: "Comet" },
+                            { id: "aurora", label: "Aurora" }
+                        ]
+                        delegate: Rectangle {
+                            id: edgeButton
+                            required property var modelData
+                            readonly property bool active: (win.s.edge_animation || "off") === modelData.id
+                            width: (edgeRow.width - edgeRow.spacing * 3) / 4
+                            height: 34
+                            radius: 9
+                            color: active ? Theme.cyan : edgeMouse.containsMouse ? Theme.hover : Theme.surface
+                            border.width: 1
+                            border.color: active ? Theme.cyan : Theme.line
+                            Behavior on color { ColorAnimation { duration: 110 } }
+                            Behavior on border.color { ColorAnimation { duration: 110 } }
+                            Text {
+                                anchors.centerIn: parent
+                                text: edgeButton.modelData.label
+                                font.family: Theme.font
+                                font.pixelSize: 13
+                                color: edgeButton.active ? Theme.base : Theme.text
+                            }
+                            MouseArea {
+                                id: edgeMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.send("edge_animation " + edgeButton.modelData.id)
+                            }
+                        }
                     }
                 }
             }

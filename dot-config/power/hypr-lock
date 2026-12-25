@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lock the Hyprland session with Quickshell's ext-session-lock surface.
+runtime="${XDG_RUNTIME_DIR:-/tmp}"
+lock_file="$runtime/quickshell-hypr-lock.lock"
+mkdir -p "$runtime"
+exec 9>"$lock_file"
+flock -n 9 || exit 0
+exec /usr/bin/quickshell --config lock

@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep themed lock-screen backdrop in sync with the wallpaper
+ConditionEnvironment=DISPLAY
+After=quickshell-wallpaper.service
+
+[Service]
+Environment=PATH=/usr/bin:/usr/sbin:%h/.local/bin
+ExecStart=/usr/bin/python3 %h/.config/power/lock-backdrop.py
+Restart=on-failure
+RestartSec=3

@@ -9,6 +9,10 @@ import Quickshell.Services.UPower
 
 Scope {
     id: state
+    readonly property bool hyprland: String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "").length > 0
+        || String(Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase().includes("hyprland")
+    readonly property bool wayland: String(Quickshell.env("WAYLAND_DISPLAY") || "").length > 0
+        || String(Quickshell.env("XDG_SESSION_TYPE") || "").toLowerCase() === "wayland"
     property var wm: ({ hidden: true })
     property var stats: ({})
     property var notifications: ({ paused: null, waiting: 0, history: [] })
@@ -75,7 +79,7 @@ Scope {
     }
     Process {
         id: bridge
-        command: ["python", "-u", Quickshell.shellPath("desktop.py")]
+        command: ["python", "-u", Quickshell.shellPath(state.hyprland ? "desktop_hypr.py" : "desktop.py")]
         stdinEnabled: true
         running: true
         stdout: SplitParser {

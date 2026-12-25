@@ -4,14 +4,22 @@ import Quickshell
 import Quickshell.Io
 
 ShellRoot {
+    id: root
+
+    readonly property bool wayland: String(Quickshell.env("WAYLAND_DISPLAY") || "").length > 0
+        || String(Quickshell.env("XDG_SESSION_TYPE") || "").toLowerCase() === "wayland"
+    readonly property string lockCommand: String(Quickshell.env("HOME") || "") + "/.config/power/hypr-lock"
+
     PanelWindow {
         id: panel
         anchors { bottom: true; right: true }
         exclusionMode: ExclusionMode.Ignore
+        focusable: false
         implicitWidth: 240
         implicitHeight: 264
         color: "transparent"
         onWindowConnected: {
+            if (root.wayland) return
             // chadwm otherwise tiles the dock. Set the flag before mapping it.
             const win = contentItem.Window.window
             win.flags |= Qt.X11BypassWindowManagerHint
@@ -136,7 +144,8 @@ ShellRoot {
 
                 Repeater {
                     model: [
-                        { label: "Lock", icon: "", tint: Theme.cyan, args: ["loginctl", "lock-session", "auto"] },
+                        { label: "Lock", icon: "", tint: Theme.cyan,
+                          args: root.wayland ? [root.lockCommand] : ["loginctl", "lock-session", "auto"] },
                         { label: "Sleep", icon: "", tint: Theme.purple, args: ["systemctl", "suspend"] },
                         { label: "Restart", icon: "", tint: Theme.gold, args: ["systemctl", "reboot"], confirm: true },
                         { label: "Shut down", icon: "", tint: Theme.red, args: ["systemctl", "poweroff"], confirm: true }

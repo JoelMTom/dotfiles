@@ -7,6 +7,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -83,13 +84,64 @@ def net_bytes():
 
 
 _host_cache = {}
+_lookup_lock = threading.Lock()
+_lookup_pending = set()
 
 
-def resolve_hostname(ip):
-    now = time.monotonic()
-    cached = _host_cache.get(ip)
-    if cached and now < cached[1]:
-        return cached[0]
+def whois_query(server, query, timeout=0.8):
+    chunks = []
+    try:
+        with socket.create_connection((server, 43), timeout=timeout) as conn:
+            conn.settimeout(timeout)
+            conn.sendall((query + "\r\n").encode())
+            while True:
+                try:
+                    chunk = conn.recv(4096)
+                except socket.timeout:
+                    break
+                if not chunk:
+                    break
+                chunks.append(chunk)
+    except OSError:
+        pass
+    return b"".join(chunks).decode(errors="replace")
+
+
+def normalize_network_owner(value):
+    value = re.sub(r"\s+", " ", value).strip(" .")
+    owner = re.sub(
+        r",?\s*(?:inc\.?|incorporated|llc|l\.l\.c\.?|ltd\.?|limited|"
+        r"corp\.?|corporation|co\.?|company|gmbh|ag|s\.a\.?|s\.r\.l\.?|"
+        r"b\.v\.?|n\.v\.?|plc|sas|sarl|pty\.?\s+ltd\.?)$",
+        "", value, flags=re.IGNORECASE).strip(" ,.")
+    return owner or value
+
+
+def lookup_network_owner(ip):
+    text = whois_query("whois.iana.org", ip)
+    referral = ""
+    for line in text.splitlines():
+        if line.lower().startswith("refer:"):
+            referral = line.split(":", 1)[1].strip()
+            break
+    if referral:
+        text = whois_query(referral, ip)
+    fields = {}
+    for line in text.splitlines():
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        if value and key in ("orgname", "org-name", "owner", "descr", "netname"):
+            fields.setdefault(key, value)
+    owner = (fields.get("orgname") or fields.get("org-name")
+             or fields.get("owner") or fields.get("descr")
+             or fields.get("netname") or "")
+    return normalize_network_owner(owner) if owner else ""
+
+
+def reverse_hostname(ip):
     host = ""
     try:
         result = subprocess.run(
@@ -103,9 +155,29 @@ def resolve_hostname(ip):
                     host = candidate
     except Exception:
         pass
-    value = host or ip
-    _host_cache[ip] = (value, now + (600 if host else 120))
-    return value
+    return host
+
+
+def finish_host_lookup(ip):
+    value = lookup_network_owner(ip) or reverse_hostname(ip) or ip
+    with _lookup_lock:
+        _host_cache[ip] = (
+            value, time.monotonic() + (600 if value != ip else 120))
+        _lookup_pending.discard(ip)
+
+
+def resolve_hostname(ip):
+    now = time.monotonic()
+    with _lookup_lock:
+        cached = _host_cache.get(ip)
+        if cached and now < cached[1]:
+            return cached[0]
+        if ip in _lookup_pending:
+            return cached[0] if cached else ip
+        _lookup_pending.add(ip)
+    threading.Thread(
+        target=finish_host_lookup, args=(ip,), daemon=True).start()
+    return cached[0] if cached else ip
 
 
 def default_gateway():
@@ -186,7 +258,26 @@ def reset_x_connection():
     x_connection.connection = None
 
 
+HYPRLAND = bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) or "hyprland" in os.environ.get(
+    "XDG_CURRENT_DESKTOP", "").lower()
+
+
+def hyprland_fullscreen():
+    try:
+        result = subprocess.run(
+            ["hyprctl", "-j", "workspaces"],
+            capture_output=True, text=True, timeout=0.5)
+        if result.returncode == 0:
+            workspaces = json.loads(result.stdout or "[]")
+            return any(bool(item.get("hasfullscreen")) for item in workspaces)
+    except Exception:
+        pass
+    return False
+
+
 def fullscreen_window():
+    if HYPRLAND:
+        return hyprland_fullscreen()
     if X is None:
         return False
     try:
@@ -204,7 +295,7 @@ def fullscreen_window():
 
 
 def ensure_wallpaper_bottom():
-    if X is None:
+    if X is None or HYPRLAND:
         return
     try:
         connection, atoms = x_connection()
@@ -243,12 +334,12 @@ def main():
     while True:
         now = time.monotonic()
         emit = False
-        if now >= next_lower:
+        if not HYPRLAND and now >= next_lower:
             ensure_wallpaper_bottom()
             next_lower = now + 0.25
         if now >= next_fullscreen:
             state["fullscreen"] = fullscreen_window()
-            next_fullscreen = now + 0.25
+            next_fullscreen = now + (0.5 if HYPRLAND else 0.25)
         if now >= next_net:
             try:
                 rx, tx = net_bytes()

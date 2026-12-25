@@ -1,0 +1,66 @@
+#!/bin/bash
+
+config_sddm() {
+  local script_dir
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  local repo_root="${stow_dir:-$(cd "$script_dir/.." && pwd)}"
+  local sddm_src="${dot_config_dir:-$repo_root/dot-config}/sddm"
+  local bg="$repo_root/wallpapers/arch.png"
+  local theme_root="/usr/share/sddm/themes"
+
+  local owner="${SUDO_USER:-$USER}"
+  local target="${target_dir:-}"
+  if [[ -z "$target" ]]; then
+    target="$(getent passwd "$owner" | cut -d: -f6)"
+  fi
+
+  if [[ ! -f "$sddm_src/Main.qml" ]]; then
+    echo "Missing SDDM theme template: $sddm_src/Main.qml" >&2
+    return 1
+  fi
+  if [[ ! -f "$bg" ]]; then
+    echo "Missing SDDM background: $bg" >&2
+    return 1
+  fi
+
+  sudo mkdir -p "$theme_root" /etc/sddm.conf.d
+
+  local conf name title dest
+  for conf in "$sddm_src"/themes/*.conf; do
+    [[ -f "$conf" ]] || continue
+    name="$(basename "$conf" .conf)"
+    title="$(sed -n 's/^themeName=//p' "$conf" | head -n 1)"
+    [[ -n "$title" ]] || title="$name"
+    dest="$theme_root/quickshell-$name"
+
+    sudo install -d -m 755 "$dest"
+    sudo install -m 644 "$sddm_src/Main.qml" "$dest/Main.qml"
+    sudo install -m 644 "$conf" "$dest/theme.conf"
+    sudo install -m 644 "$bg" "$dest/background.png"
+    printf '[SddmGreeterTheme]\nName=Quickshell %s\nDescription=Theme-synced SDDM greeter using the provided wallpaper\nAuthor=Joel\nLicense=MIT\nType=sddm-theme\nVersion=1.0\nMainScript=Main.qml\nConfigFile=theme.conf\nTheme-Id=quickshell-%s\nTheme-API=2.0\nQtVersion=6\n' \
+      "$title" "$name" | sudo tee "$dest/metadata.desktop" >/dev/null
+    sudo chmod 644 "$dest/metadata.desktop"
+  done
+
+  local runtime_conf="$target/.config/theme/sddm.conf"
+  if [[ ! -f "$runtime_conf" ]]; then
+    if [[ "$EUID" -eq 0 && -n "${SUDO_USER:-}" ]]; then
+      sudo -u "$SUDO_USER" mkdir -p "$target/.config/theme"
+      printf '[General]\nDisplayServer=x11\nNumlock=on\n\n[Theme]\nCurrent=quickshell-carbonfox\n' \
+        | sudo -u "$SUDO_USER" tee "$runtime_conf" >/dev/null
+    else
+      mkdir -p "$target/.config/theme"
+      printf '[General]\nDisplayServer=x11\nNumlock=on\n\n[Theme]\nCurrent=quickshell-carbonfox\n' \
+        > "$runtime_conf"
+    fi
+    chmod 644 "$runtime_conf" 2>/dev/null || sudo chmod 644 "$runtime_conf"
+  fi
+
+  sudo ln -sfn "$runtime_conf" /etc/sddm.conf.d/10-quickshell.conf
+  sudo systemctl disable ly@tty2.service >/dev/null 2>&1 || true
+  sudo systemctl enable sddm.service
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  config_sddm
+fi

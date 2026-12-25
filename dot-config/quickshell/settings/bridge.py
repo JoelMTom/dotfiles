@@ -13,8 +13,33 @@ from Xlib import X, display
 
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
 PICOM_STATE = CONFIG_HOME / "picom-settings.json"
+EDGE_STATE = CONFIG_HOME / "quickshell-edge.json"
 PICOM_SCRIPT = Path(__file__).resolve().parent / "picom-settings.py"
 BLUR_APPLY_DELAY = 0.35
+EDGE_ANIMATIONS = ("off", "pulse", "comet", "aurora")
+
+
+def read_edge_animation():
+    try:
+        data = json.loads(EDGE_STATE.read_text())
+        value = data.get("animation") if isinstance(data, dict) else None
+        if value in EDGE_ANIMATIONS:
+            return value
+    except (OSError, ValueError, TypeError):
+        pass
+    return "off"
+
+
+def write_edge_animation(value):
+    if value not in EDGE_ANIMATIONS:
+        return
+    try:
+        EDGE_STATE.parent.mkdir(parents=True, exist_ok=True)
+        temp = EDGE_STATE.with_suffix(".json.tmp")
+        temp.write_text(json.dumps({"animation": value}) + "\n")
+        temp.replace(EDGE_STATE)
+    except OSError:
+        pass
 
 
 def read_picom_settings():
@@ -88,6 +113,7 @@ def main():
             except ValueError:
                 return
         data.update(read_picom_settings())
+        data["edge_animation"] = read_edge_animation()
         value = json.dumps(data, separators=(",", ":"))
         if value != last:
             last = value
@@ -99,6 +125,15 @@ def main():
         if not parts:
             return False
         name = parts[0]
+        if name == "edge_animation":
+            if len(parts) > 1:
+                write_edge_animation(parts[1])
+            emit_state()
+            return True
+        if name == "reset":
+            write_edge_animation("off")
+            emit_state()
+            return False
         if name not in ("opacity", "blurstrength", "blur"):
             return False
         settings = read_picom_settings()

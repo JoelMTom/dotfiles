@@ -169,14 +169,22 @@ ShellRoot {
     PanelWindow {
         id: bar
         anchors { left: true; right: true; top: !bar.atBottom; bottom: bar.atBottom }
-        exclusionMode: ExclusionMode.Ignore
+        exclusionMode: desktop.wayland ? ExclusionMode.Normal : ExclusionMode.Ignore
+        focusable: false
         color: "transparent"
+        Binding {
+            target: bar
+            property: "exclusiveZone"
+            value: bar.depth
+            when: desktop.wayland
+        }
         onWindowConnected: {
+            if (desktop.wayland) return
             const win = contentItem.Window.window
             win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus
             win.title = "Tokyo bar"
         }
-        readonly property real ratio: screen.devicePixelRatio
+        readonly property real ratio: desktop.wayland ? 1 : screen.devicePixelRatio
         // Keep the last visible bar geometry so hiding via Super+B doesn't
         // collapse the panel while it animates away.
         property var lastLayout: ({ x: 0, y: 0, w: 0, h: 36 })
@@ -202,7 +210,12 @@ ShellRoot {
         Behavior on reveal {
             NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
         }
-        implicitHeight: depth + Math.max(lip, root.pageReveal > 0 ? card.targetHeight : 0)
+        // Keep a stable layer surface height on Wayland so opening/closing menus
+        // doesn't trigger a compositor resize on every animation frame.
+        readonly property int menuMaxHeight: 480
+        implicitHeight: depth + Math.max(lip, desktop.wayland
+            ? menuMaxHeight
+            : (root.pageReveal > 0 ? card.targetHeight : 0))
         visible: want || reveal > 0.001
         onWantChanged: if (!want) root.page = ""
         readonly property bool compact: trayX < 1060
@@ -533,7 +546,7 @@ ShellRoot {
                 id: body
                 width: Math.max(0, card.targetWidth - 36)
                 anchors.centerIn: parent
-                active: root.pageReveal > 0
+                active: root.pageReveal > 0 || root.page !== ""
                 opacity: root.pageContentReveal
                 sourceComponent: {
                     switch (root.shownPage) {
@@ -555,9 +568,11 @@ ShellRoot {
         anchors { left: true; top: true; bottom: true }
         implicitWidth: 136
         exclusionMode: ExclusionMode.Ignore
+        focusable: false
         color: "transparent"
         visible: true
         onWindowConnected: {
+            if (desktop.wayland) return
             const win = contentItem.Window.window
             win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus
             win.title = "Brightness OSD"
@@ -692,9 +707,11 @@ ShellRoot {
         anchors { right: true; top: true; bottom: true }
         implicitWidth: 136
         exclusionMode: ExclusionMode.Ignore
+        focusable: false
         color: "transparent"
         visible: true
         onWindowConnected: {
+            if (desktop.wayland) return
             const win = contentItem.Window.window
             win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus
             win.title = "Volume OSD"

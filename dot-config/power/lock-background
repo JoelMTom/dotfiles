@@ -1,0 +1,49 @@
+#!/bin/sh
+# Capture only the live QuickShell wallpaper and build the cached lock backdrop.
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+theme_env="$config_home/theme/lockscreen.env"
+background="#1a1b26"
+
+if [ -r "$theme_env" ]; then
+    background="$(sed -n 's/^XSECURELOCK_BACKGROUND_COLOR=["'"'"']\?\(#[^"'"'"']*\)["'"'"']\?$/\1/p' "$theme_env" | head -n 1)"
+    [ -n "$background" ] || background="#1a1b26"
+fi
+
+cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+lock_dir="$cache_home/quickshell"
+mkdir -p "$lock_dir"
+wallpaper_image="$lock_dir/wallpaper.png"
+lock_image="$lock_dir/lockscreen.png"
+tmp_wallpaper="$lock_dir/.wallpaper-$$.png"
+tmp_lock="$lock_dir/.lockscreen-$$.png"
+trap 'rm -f "$tmp_wallpaper" "$tmp_lock"' EXIT
+
+[ -n "${DISPLAY:-}" ] || exit 1
+command -v maim >/dev/null 2>&1 || exit 1
+command -v ffmpeg >/dev/null 2>&1 || exit 1
+
+wallpaper_window="$(python3 - <<'PY' 2>/dev/null
+from Xlib import display
+try:
+    d = display.Display()
+    for w in d.screen().root.query_tree().children:
+        try:
+            if w.get_wm_name() == "Tokyo wallpaper":
+                print(hex(w.id))
+                break
+        except Exception:
+            pass
+except Exception:
+    pass
+PY
+)"
+[ -n "$wallpaper_window" ] || exit 1
+
+timeout 2 maim -u -i "$wallpaper_window" "$tmp_wallpaper" 2>/dev/null || exit 1
+tint="${background#\#}"
+timeout 5 ffmpeg -y -loglevel error -i "$tmp_wallpaper" \
+    -vf "gblur=sigma=40,format=rgba,drawbox=x=0:y=0:w=iw:h=ih:color=0x${tint}@0.42:t=fill" \
+    -frames:v 1 "$tmp_lock" 2>/dev/null || exit 1
+
+mv -f "$tmp_wallpaper" "$wallpaper_image"
+mv -f "$tmp_lock" "$lock_image"

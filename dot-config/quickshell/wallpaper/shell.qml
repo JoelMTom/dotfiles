@@ -6,6 +6,8 @@ import Quickshell.Services.Mpris
 ShellRoot {
     id: wall
 
+    readonly property bool wayland: String(Quickshell.env("WAYLAND_DISPLAY") || "").length > 0
+        || String(Quickshell.env("XDG_SESSION_TYPE") || "").toLowerCase() === "wayland"
     property var stats: ({
         cpu: 0, memory: 0, total: 0, disk: 0, free: 0, uptime: 0, load: 0,
         temp: null, brightness: null, battery: null, charging: false,
@@ -14,7 +16,22 @@ ShellRoot {
     property real phase: 0
     property var netNodes: []
     property string gateway: ""
+    property string edgeAnimation: "off"
+    readonly property string edgeConfigPath: Theme.configHome + "/quickshell-edge.json"
     readonly property bool paused: stats.fullscreen === true
+
+    function syncEdge() {
+        let value = "off"
+        try {
+            const data = JSON.parse(edgeConfig.text())
+            if (data && typeof data.animation === "string")
+                value = data.animation
+        } catch (e) {
+        }
+        if (["off", "pulse", "comet", "aurora"].indexOf(value) === -1)
+            value = "off"
+        wall.edgeAnimation = value
+    }
     readonly property var players: Mpris.players.values
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
     readonly property real progress: player && player.length > 0
@@ -49,6 +66,18 @@ ShellRoot {
         onExited: Qt.quit()
     }
 
+    FileView {
+        id: edgeConfig
+        path: wall.edgeConfigPath
+        blockLoading: true
+        watchChanges: true
+        atomicWrites: true
+        printErrors: false
+        onLoaded: wall.syncEdge()
+        onTextChanged: wall.syncEdge()
+        onFileChanged: edgeConfig.reload()
+    }
+
     Timer {
         interval: 40
         repeat: true
@@ -60,6 +89,8 @@ ShellRoot {
         id: panel
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
+        aboveWindows: false
+        focusable: false
         color: "transparent"
 
         readonly property real sw: width
@@ -68,6 +99,7 @@ ShellRoot {
         readonly property real margin: Math.max(28, sw * 0.055)
 
         onWindowConnected: {
+            if (wall.wayland) return
             const win = contentItem.Window.window
             win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnBottomHint
             win.title = "Tokyo wallpaper"
@@ -415,10 +447,10 @@ ShellRoot {
                         // Fewer nodes => longer links; more nodes => shorter links.
                         const countFactor = Math.max(0.9, 1.55 - 0.17 * (nodes.length - 2))
                         if (localIndex >= 0 && gatewayIndex >= 0)
-                            applyLink(localIndex, gatewayIndex, 44 * s * countFactor, 0.026)
+                            applyLink(localIndex, gatewayIndex, 66 * s * countFactor, 0.026)
                         for (let i = 0; i < nodes.length; i++) {
                             if (nodes[i].kind === "remote" && gatewayIndex >= 0)
-                                applyLink(i, gatewayIndex, 42 * s * countFactor, 0.028)
+                                applyLink(i, gatewayIndex, 64 * s * countFactor, 0.028)
                         }
 
                         // Strong repulsion between all pairs of nodes.
@@ -433,7 +465,7 @@ ShellRoot {
                                     dist = Math.sqrt(0.5)
                                 }
                                 const minDist = ((nodes[i].kind === "gateway" || nodes[j].kind === "gateway")
-                                    ? 29 : 26) * s
+                                    ? 34 : 31) * s
                                 if (dist < minDist) {
                                     const force = ((minDist - dist) / minDist) * 3.0
                                     const ux = dx / dist
@@ -834,6 +866,72 @@ ShellRoot {
                 border.color: wall.stats.charging ? Theme.green : Theme.purple
                 opacity: 0.25
                 scale: 0.95 + 0.10 * Math.sin(wall.phase * 0.7 + 1.2)
+            }
+        }
+    }
+
+    PanelWindow {
+        id: edgeOverlay
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        aboveWindows: true
+        focusable: false
+        visible: wall.edgeAnimation !== "off"
+        mask: Region {
+            x: 0
+            y: 0
+            width: 0
+            height: 0
+        }
+        onWindowConnected: {
+            if (wall.wayland) return
+            const win = contentItem.Window.window
+            win.flags |= Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
+            win.title = "Edge overlay"
+        }
+
+        Item {
+            anchors.fill: parent
+
+            EdgePulse {
+                anchors.fill: parent
+                visible: wall.edgeAnimation === "pulse"
+                color: Theme.cyan
+                pulse: 0.30 + 0.70 * (0.5 + 0.5 * Math.sin(wall.phase * 1.6))
+            }
+
+            EdgeComet {
+                anchors.fill: parent
+                visible: wall.edgeAnimation === "comet"
+                phase: wall.phase
+                speed: 0.16
+                color: Theme.cyan
+            }
+
+            EdgeComet {
+                anchors.fill: parent
+                visible: wall.edgeAnimation === "aurora"
+                phase: wall.phase
+                speed: 0.15
+                offset: 0.0
+                color: Theme.blue
+            }
+            EdgeComet {
+                anchors.fill: parent
+                visible: wall.edgeAnimation === "aurora"
+                phase: wall.phase
+                speed: 0.15
+                offset: 0.333
+                color: Theme.cyan
+            }
+            EdgeComet {
+                anchors.fill: parent
+                visible: wall.edgeAnimation === "aurora"
+                phase: wall.phase
+                speed: 0.15
+                offset: 0.666
+                color: Theme.purple
             }
         }
     }

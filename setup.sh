@@ -19,7 +19,7 @@ source "./includes/config_nvim"
 source "./includes/config_tmux"
 source "./includes/config_backlight"
 source "./includes/config_batify"
-source "./includes/config_ly"
+source "./includes/config_sddm"
 # source "./includes/config_zsh"
 
 initialize
@@ -29,8 +29,9 @@ install_config_dwm "JoelMTom/chadwm.git" "chadwm"
 basic_packages="neovim ghostty exa bat firefox zoxide thefuck fzf impala plymouth zen-browser-bin cmake yazi light clang llvm nodejs npm unzip dunst batify tmux man bluetui bluez bluez-utils gdb tree-sitter-cli qutebrowser ripgrep sesh xclip maim zsh starship fd"
 install_packages_using_yay "${basic_packages}" "--needed"
 install_packages_using_pacman "libxss python-dbus python-gobject quickshell xss-lock xsecurelock polkit-gnome" "--needed"
-install_packages_using_pacman "python-xlib pacman-contrib fakeroot networkmanager upower pipewire wireplumber wget qt6ct" "--needed"
-install_packages_using_pacman "rtkit wireless-regdb dosfstools ly" "--needed"
+install_packages_using_pacman "python-xlib pacman-contrib fakeroot networkmanager upower pipewire wireplumber wget qt6ct mpv ffmpeg" "--needed"
+install_packages_using_pacman "rtkit wireless-regdb dosfstools sddm" "--needed"
+install_packages_using_pacman "hyprland hypridle hyprpolkitagent xdg-desktop-portal-hyprland" "--needed"
 install_packages_using_pacman "nvidia-open nvidia-utils lib32-nvidia-utils nvidia-prime" "--needed"
 config_nvim
 config_backlight
@@ -40,4 +41,4 @@ config_tmux
 install_stow
 stow -d "${stow_dir}" -t "${target_dir}" --dotfiles --ignore='\.*\.sh|includes|\.git\.*|log|^AGENTS\.md$' -R .
 bash "${stow_dir}/dot-config/quickshell/theme-switch" || true
-config_ly
+config_sddm
