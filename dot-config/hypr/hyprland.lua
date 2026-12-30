@@ -73,6 +73,7 @@ hl.config({
         follow_mouse = 1,
         touchpad = {
             natural_scroll = true,
+            disable_while_typing = true,
         },
     },
 })
@@ -97,7 +98,7 @@ hl.window_rule({
 
 hl.window_rule({
     name = "brave-workspace",
-    match = { class = "^[Bb]rave" },
+    match = { class = "^[Bb]rave.*" },
     workspace = "2",
 })
 
